@@ -35,23 +35,13 @@ Open **`.env`** at the root of the workspace and fill in these values locally.
 | `SF_LOGIN_URL` | `https://test.salesforce.com`, or the same sandbox My Domain origin if your admin specifies it |
 | `SF_ORG_ALIAS` | Local Salesforce CLI alias. Keep `ai-workspace-sandbox` or choose your own. |
 
-Keep `.env` and `keys/salesforce.key` on your machine and out of chat. Git ignores both. Run sign-in from the workspace terminal.
+Keep `.env` and `keys/salesforce.key` on your machine and out of chat. Git ignores both. When setup is ready, tell Copilot **“The External Client App is ready and I’ve filled in .env. Verify my sandbox connection.”**
 
-```sh
-node scripts/login-salesforce.mjs
-```
-
-Check that the alias points to the expected org. Replace the alias below if you changed it. The returned `IsSandbox` should be `true` and the ID should match the one your admin supplied.
-
-```sh
-sf data query --target-org ai-workspace-sandbox --query "SELECT Id, IsSandbox FROM Organization"
-```
-
-See the [Salesforce setup directive](directives/salesforce.md) for the PowerShell sign-in command if Node cannot launch `sf` on Windows.
+Copilot exchanges the signed JWT through Salesforce CLI and runs a read-only API query. It reports the sandbox org ID so you can compare it with the one your admin supplied. You can also run the same check from the workspace terminal with `node scripts/login-salesforce.mjs`. See the [Salesforce setup directive](directives/salesforce.md) if Node cannot launch `sf` on Windows.
 
 ## 4. Start a project or pick up where you left off
 
-- **Start a project.** Reply to Copilot with an outcome, such as “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Give Copilot your sandbox alias and org ID. It creates a project folder and drafts a plan with scope and verification steps.
+- **Start a project.** Ask for the Salesforce outcome you need. Copilot looks up the applicable official skills and supported tools for your sandbox. For example, say “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Give Copilot your sandbox alias and org ID. It creates a project folder and drafts a plan with scope and verification steps.
 - **Approve the plan.** Review the proposed changes and explicitly approve the revision when it’s ready, for example “I approve revision 1 for ai-workspace-sandbox.” Copilot’s workspace instructions tell it to wait for approval before implementation or project operations in Salesforce.
 - **Resume later.** Run `/onboard` in a fresh chat and select the existing project. Copilot reads the plan and progress notes, summarizes where it left off, and asks you to confirm before resuming.
 

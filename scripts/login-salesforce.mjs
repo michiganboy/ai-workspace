@@ -25,9 +25,28 @@ try {
     '--jwt-key-file', fileURLToPath(new URL('../keys/salesforce.key', import.meta.url)),
     '--instance-url', config.SF_LOGIN_URL,
     '--alias', config.SF_ORG_ALIAS,
-  ], { stdio: 'inherit' });
+  ], { encoding: 'utf8' });
   if (result.error) throw result.error;
-  process.exitCode = result.status ?? 1;
+  if (result.status !== 0) {
+    throw new Error('Salesforce JWT sign-in failed. Check the app certificate, user pre-authorization, and .env settings.');
+  }
+
+  const query = spawnSync('sf', [
+    'data', 'query',
+    '--target-org', config.SF_ORG_ALIAS,
+    '--query', 'SELECT Id, IsSandbox FROM Organization',
+    '--json',
+  ], { encoding: 'utf8' });
+  if (query.error) throw query.error;
+  if (query.status !== 0) {
+    throw new Error('Salesforce sign-in succeeded, but the API query failed. Check the sandbox user’s API access.');
+  }
+
+  const [org] = JSON.parse(query.stdout).result?.records ?? [];
+  if (org?.IsSandbox !== true || !/^00D[a-zA-Z0-9]{12}(?:[a-zA-Z0-9]{3})?$/.test(org.Id)) {
+    throw new Error('The API response did not verify a Salesforce sandbox org.');
+  }
+  console.log(`Salesforce API verified for sandbox org ${org.Id}.`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

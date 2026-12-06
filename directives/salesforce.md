@@ -16,7 +16,7 @@ Use Salesforce's [External Client App setup guide](https://developer.salesforce.
    | `SF_LOGIN_URL` | `https://test.salesforce.com` or the same sandbox My Domain origin |
    | `SF_ORG_ALIAS` | Local CLI alias to use in project plans |
 
-4. Run `node scripts/login-salesforce.mjs` where the `sf` executable is available to Node. Salesforce CLI signs the assertion and uses the login URL for the exchange. Salesforce returns the instance URL for authenticated requests. Keep the configured instance URL as the expected sandbox reference and verify the org ID before project work.
+4. Confirm in Copilot Chat that the app is ready and `.env` is filled in. Copilot runs `node scripts/login-salesforce.mjs` where the `sf` executable is available to Node. The script verifies API access with a read-only Organization query and reports the sandbox org ID. Salesforce CLI signs the assertion and uses the login URL for the exchange. Salesforce returns the instance URL for authenticated requests. Keep the configured instance URL as the expected sandbox reference and verify the org ID before project work.
 
 On Windows, if Node cannot launch the Salesforce CLI shim, run this directly in PowerShell with your local values:
 
@@ -27,6 +27,8 @@ sf org login jwt --client-id "<consumer-key>" --username "<sandbox-username>" --
 The root `.env` and everything under `keys/` are ignored by Git. Keep their contents out of chat and project records. Share the public certificate with the sandbox admin and keep the private key local.
 
 ## Working in the sandbox
+
+Carly can request work across Salesforce. Use the examples below as starting points. For each request, identify the relevant Salesforce product, org features, and supported tools. Check the official skills and documentation for API or metadata coverage, version requirements, and permissions. Plan the work through the supported CLI, API, or Salesforce tool. When a step requires a Salesforce Setup UI action or a permission the user lacks, identify the specific step and who can perform it. Keep all project work within the verified sandbox and approved scope.
 
 - Before approved project operations, confirm the target by querying `SELECT Id, IsSandbox FROM Organization` with `sf data query --target-org "<sandbox-alias>" --query "SELECT Id, IsSandbox FROM Organization"`. Require `IsSandbox = true` and an org ID matching the plan. If authentication fails or the target differs, pause and ask Carly to resolve it.
 - Find and read the applicable Salesforce skill's `SKILL.md`, its referenced files, and relevant official API docs. Use Salesforce CLI where it supports the task. For direct calls, use the verified sandbox instance returned by authentication and a supported API version. Use REST API for data, Metadata API for supported configuration, Tooling API for debug logs and trace flags, and Pub/Sub API or the documented event monitoring surface for the relevant platform event.
