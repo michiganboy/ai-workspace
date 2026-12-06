@@ -9,3 +9,4 @@ node_modules/
 *.p12
 *.pfx
 projects/*/logs/
+/keys/

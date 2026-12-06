@@ -3,8 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.20.0" },
+  "engines": {
+    "node": ">=22.20.0"
+  },
   "scripts": {
-    "projects": "node scripts/projects.mjs"
+    "projects": "node scripts/projects.mjs",
+    "salesforce:setup": "node scripts/setup-salesforce.mjs",
+    "salesforce:login": "node scripts/login-salesforce.mjs"
   }
 }

@@ -4,13 +4,27 @@ Use Salesforce's [External Client App setup guide](https://developer.salesforce.
 
 ## One-time setup for Carly and the sandbox admin
 
-1. Install Salesforce CLI and obtain the intended sandbox's alias, org ID, and Salesforce username. Have the sandbox admin configure an External Client App with OAuth and JWT Bearer Flow enabled, upload the public certificate, and pre-authorize the sandbox user through an approved profile or permission set. Confirm that user has API access and the permissions required by the project.
-2. Store the corresponding private key outside this workspace. Keep keys, tokens, assertions, and raw auth output out of chat and project records. The consumer key is the OAuth client ID.
-3. From a local terminal, substitute the values below. Use `https://test.salesforce.com` for a sandbox or the sandbox-specific My Domain URL supplied by the admin. The CLI signs the JWT and exchanges it for an access token.
+1. Install Salesforce CLI and OpenSSL. Run `/onboard` or `node scripts/setup-salesforce.mjs` from the workspace root. Setup creates `keys/salesforce.crt`, `keys/salesforce.key`, and a local `.env`. The certificate is valid for one year.
+2. Give the sandbox admin only `keys/salesforce.crt`. Have the admin configure an External Client App with OAuth and JWT Bearer Flow enabled, upload this certificate, and pre-authorize the sandbox user. Confirm that user has API access and the permissions required by the project.
+3. Fill in the local `.env` directly in VS Code.
 
-   ```sh
-   sf org login jwt --client-id "<consumer-key>" --username "<sandbox-username>" --jwt-key-file "<absolute-private-key-path>" --instance-url "https://test.salesforce.com" --alias "<sandbox-alias>"
-   ```
+   | Setting | Value |
+   | --- | --- |
+   | `SF_CLIENT_ID` | External Client App consumer key |
+   | `SF_USERNAME` | Full sandbox username |
+   | `SF_INSTANCE_URL` | Sandbox My Domain HTTPS origin, e.g. `https://example--dev.sandbox.my.salesforce.com` |
+   | `SF_LOGIN_URL` | `https://test.salesforce.com` or the same sandbox My Domain origin |
+   | `SF_ORG_ALIAS` | Local CLI alias to use in project plans |
+
+4. Run `node scripts/login-salesforce.mjs` where the `sf` executable is available to Node. Salesforce CLI signs the assertion and uses the login URL for the exchange. Salesforce returns the instance URL for authenticated requests. Keep the configured instance URL as the expected sandbox reference and verify the org ID before project work.
+
+On Windows, if Node cannot launch the Salesforce CLI shim, run this directly in PowerShell with your local values:
+
+```powershell
+sf org login jwt --client-id "<consumer-key>" --username "<sandbox-username>" --jwt-key-file "keys/salesforce.key" --instance-url "https://test.salesforce.com" --alias "<sandbox-alias>"
+```
+
+The root `.env` and everything under `keys/` are ignored by Git. Keep their contents out of chat and project records. Share the public certificate with the sandbox admin and keep the private key local.
 
 ## Working in the sandbox
 
