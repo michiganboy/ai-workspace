@@ -1,0 +1,3 @@
+Follow the [onboarding directive](../directives/onboarding.md) at the start of each new AI Workspace session and whenever Carly invokes onboarding. Read the directive files before taking project actions.
+
+Use [the project workflow](../directives/project-workflow.md) for plan approval, implementation, and session handoff. Require Carly's explicit approval of the current plan before implementation or Salesforce project operations. Keep project files under `projects/<slug>/`. Consult the [Salesforce directive](../directives/salesforce.md) for sandbox work and the [skills directive](../directives/skills.md) for skill discovery and authoring.
