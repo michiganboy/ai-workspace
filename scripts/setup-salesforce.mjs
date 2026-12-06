@@ -19,6 +19,13 @@ async function exists(path) {
 }
 
 async function setup() {
+  try {
+    const template = await readFile(join(root, '.env.example'));
+    await writeFile(join(root, '.env'), template, { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+  }
+
   await mkdir(keys, { recursive: true, mode: 0o700 });
   if (!(await lstat(keys)).isDirectory()) {
     throw new Error('keys/ must be a local directory.');
@@ -54,12 +61,6 @@ async function setup() {
     }
   }
 
-  try {
-    const template = await readFile(join(root, '.env.example'));
-    await writeFile(join(root, '.env'), template, { flag: 'wx', mode: 0o600 });
-  } catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-  }
   console.log('Salesforce setup files are ready in keys/ and .env.');
 }
 

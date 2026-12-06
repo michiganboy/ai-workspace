@@ -9,6 +9,11 @@
   "scripts": {
     "projects": "node scripts/projects.mjs",
     "salesforce:setup": "node scripts/setup-salesforce.mjs",
-    "salesforce:login": "node scripts/login-salesforce.mjs"
+    "salesforce:login": "node scripts/login-salesforce.mjs",
+    "pdf": "node scripts/export-pdf.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "playwright": "^1.58.2"
   }
 }

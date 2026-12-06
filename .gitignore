@@ -10,3 +10,4 @@ node_modules/
 *.pfx
 projects/*/logs/
 /keys/
+/.playwright-cli/

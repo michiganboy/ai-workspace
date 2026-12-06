@@ -2,7 +2,7 @@
 
 Use Salesforce's [External Client App setup guide](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-auth-eca.html) and [official Salesforce Skills Library](https://github.com/forcedotcom/sf-skills).
 
-## One-time setup for Carly and the sandbox admin
+## One-time setup for the user and the sandbox admin
 
 1. Install Salesforce CLI and OpenSSL. Run `/onboard` or `node scripts/setup-salesforce.mjs` from the workspace root. Setup creates `keys/salesforce.crt`, `keys/salesforce.key`, and a local `.env`. The certificate is valid for one year.
 2. Give the sandbox admin only `keys/salesforce.crt`. Have the admin configure an External Client App with OAuth and JWT Bearer Flow enabled, upload this certificate, and pre-authorize the sandbox user. Confirm that user has API access and the permissions required by the project.
@@ -28,9 +28,9 @@ The root `.env` and everything under `keys/` are ignored by Git. Keep their cont
 
 ## Discover and work in Salesforce
 
-Handle Salesforce administrator and developer requests across the products and features available in Carly's sandbox. Start from her desired outcome and use the official Salesforce Skills Library and documentation to identify the relevant capabilities, permissions, and supported interfaces. Check the workspace skills for reusable procedures.
+Handle Salesforce administrator and developer requests across the products and features available in the user's sandbox. Start from the desired outcome and use the official Salesforce Skills Library and documentation to identify the relevant capabilities, permissions, and supported interfaces. Check the workspace skills for reusable procedures.
 
-- If planning depends on live org context, propose a read-only discovery scope for Carly to approve. Identify what the inspection needs to establish, such as enabled features, existing configuration, metadata coverage, dependencies, or permission limits. Use those findings to draft the implementation plan and ask Carly to approve it separately.
+- If planning depends on live org context, propose a read-only discovery scope for the user to approve. Identify what the inspection needs to establish, such as enabled features, existing configuration, metadata coverage, dependencies, or permission limits. Use those findings to draft the implementation plan and ask the user to approve it separately.
 - Before approved org operations, verify the named target and compare the org ID with the approved plan. Use an explicit target for each operation and work from the active project directory when the tooling uses local project context.
-- Choose the supported Salesforce CLI command, API, or Setup UI workflow based on the task and what the org supports. Where a tool or permission is unavailable, identify the specific dependency or step Carly or her admin needs to perform.
+- Choose the supported Salesforce CLI command, API, or Setup UI workflow based on the task and what the org supports. Where a tool or permission is unavailable, identify the specific dependency or step the user or their admin needs to perform.
 - Review the discovered state before changing it, verify the resulting behavior against the approved acceptance criteria, and capture sanitized evidence in the project progress log.

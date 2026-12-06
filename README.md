@@ -1,10 +1,10 @@
 # AI Workspace
 
-Plan, carry out, and resume Salesforce sandbox projects with GitHub Copilot in VS Code. Each project has its own folder with an approved plan, progress notes, and Salesforce files.
+Plan, carry out, and resume Salesforce sandbox projects and weekly meal plans with GitHub Copilot in VS Code. Each project has its own folder with an approved plan, progress notes, and Salesforce files.
 
 ## 1. Open the workspace
 
-Install [Git](https://git-scm.com/), [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/copilot/setup), [Node.js 22.20 or later](https://nodejs.org/), [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), and OpenSSL. Sign in to GitHub Copilot in VS Code. In a terminal, confirm that `node --version`, `sf --version`, and `openssl version` work.
+Install [Git](https://git-scm.com/), [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/copilot/setup), [Node.js 22.20 or later](https://nodejs.org/), and npm. For Salesforce projects, also install [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and OpenSSL. Sign in to GitHub Copilot in VS Code. In a terminal, confirm that `node --version`, `sf --version`, and `openssl version` work.
 
 ```sh
 git clone https://github.com/michiganboy/ai-workspace.git
@@ -16,8 +16,8 @@ In VS Code, choose **File → Open Folder** and open the cloned `ai-workspace` f
 ## 2. Run `/onboard` in Copilot Chat
 
 1. Open a new Copilot Chat. If the session picker offers **Local**, select it to run workspace prompt files.
-2. Type `/onboard` in the chat box and press Enter. If Copilot asks to run `node scripts/setup-salesforce.mjs`, approve that command to generate the local Salesforce setup files.
-3. Copilot will ask whether you'd like to start a new project or continue an existing one.
+2. Type `/onboard` in the chat box and press Enter. If Copilot asks to run `node scripts/setup-salesforce.mjs`, approve that command to create your local settings and, when OpenSSL is installed, the Salesforce key pair.
+3. Add your [preferred name](#set-your-name) to `.env`, then tell Copilot whether you'd like to start or continue a project.
 
 If `/onboard` doesn't appear, send **“Read `directives/onboarding.md` and follow it.”** You can also generate the setup files yourself from the VS Code terminal with `node scripts/setup-salesforce.mjs`. Running setup again preserves the existing files. [VS Code prompt file documentation](https://code.visualstudio.com/docs/agent-customization/prompt-files)
 
@@ -52,3 +52,43 @@ Copilot exchanges the signed JWT through Salesforce CLI and runs a read-only API
 | `projects/<name>/` | Salesforce metadata and other project files |
 | `skills/<name>/` | Reusable workflows you’ve approved, each packaged in its own folder |
 | `directives/` | The instructions Copilot follows for onboarding, Salesforce work, and project handoff |
+
+## Plan meals, open your calendar, and shop at ALDI
+
+Run these in Copilot Chat with the repo open. If your chat session doesn't show prompt commands, ask Copilot in plain language to follow the linked skill or prompt.
+
+| Chat command | What it does |
+| --- | --- |
+| `/meal-plan` | Plans the requested week and, after approval, builds a browser calendar with a photo, ingredients, and cooking instructions for each meal. [Meal planning skill](skills/weekly-meals/SKILL.md) |
+| `/open-calendar` | Opens the selected week's saved calendar in your browser. [Calendar prompt](.github/prompts/open-calendar.prompt.md) |
+| `/shop-aldi` | Reviews a combined shopping list with you and adds approved items to your ALDI cart after you sign in and hand over the browser. [ALDI shopping skill](skills/aldi-cart/SKILL.md) |
+
+For ALDI shopping, install the [Playwright CLI](https://playwright.dev/docs/getting-started-cli) with `npm install -g @playwright/cli`. Copilot opens a visible browser. Sign in there, choose your store, and tell Copilot when it can take over. Review the finished cart and complete checkout yourself.
+
+## Export a PDF
+
+From the workspace terminal, run these once to install the PDF tool and its browser.
+
+```sh
+npm ci
+npx playwright install chromium
+```
+
+Then ask Copilot **“Make a PDF of this week's menu”** or **“Export my project plan as a PDF.”** You can also run the command directly for a local Markdown or HTML document in a project folder.
+
+```sh
+npm run pdf -- projects/weekly-menu/calendar.html
+npm run pdf -- projects/account-intake/PLAN.md
+```
+
+The PDF is saved next to its source. Keep document images in the same folder or a subfolder. For another document format, first use its native PDF export or save a Markdown or HTML version inside the project.
+
+## Set your name
+
+After onboarding creates your local `.env`, add or fill in the following line, using the name you go by.
+
+```dotenv
+WORKSPACE_USER_NAME="Carly"
+```
+
+Run `/onboard` again so Copilot reads the updated name. Salesforce sign-in is only needed for Salesforce work.

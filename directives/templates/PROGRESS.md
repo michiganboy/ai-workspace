@@ -13,7 +13,7 @@
 
 ## Next action
 
-- Draft the project plan and present it to Carly for approval.
+- Draft the project plan and present it to the user for approval.
 
 ## Skill candidates
 
