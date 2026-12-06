@@ -15,3 +15,6 @@ projects/*/logs/
 /projects/salesforce-queries/
 /projects/salesforce-log-investigations/
 /skills/salesforce-mapping/examples/*.html
+/.salesforce-sandboxes.json
+/.salesforce-sandboxes.json.*.tmp
+/skills/weekly-meals/examples/shopping-list.html

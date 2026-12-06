@@ -63,13 +63,17 @@ const server = createServer(async (request, response) => {
   const origin = `http://127.0.0.1:${server.address().port}`;
   if (request.headers.host !== new URL(origin).host) return send(response, 403, { error: 'Open the local URL printed in the terminal.' });
   const url = new URL(request.url, origin);
+  const theme = url.searchParams.get('theme') === 'light' ? 'light' : 'dark';
+  const print = url.searchParams.get('print') === '1';
+  const embed = (html) => html.replace(/<html\b[^>]*>/i,
+    `<html lang="en" data-theme="${theme}" ${print ? 'data-autoprint' : 'data-embedded'}>`);
   try {
     if (request.method === 'GET' && url.pathname === '/') {
       const page = await readFile(new URL('./gui.html', import.meta.url), 'utf8');
       return send(response, 200, page.replace('__REQUEST_TOKEN__', token), html);
     }
     if (request.method === 'GET' && url.pathname === '/example') {
-      return send(response, 200, render(JSON.parse(await readFile(example, 'utf8'))), html);
+      return send(response, 200, embed(render(JSON.parse(await readFile(example, 'utf8')))), html);
     }
     if (request.method === 'GET' && url.pathname === '/symbols') {
       const query = url.searchParams.get('q')?.trim().toUpperCase() ?? '';
@@ -100,7 +104,11 @@ const server = createServer(async (request, response) => {
       });
       const ready = jobs.has(symbol) && modified >= jobs.get(symbol);
       if (url.pathname === '/status') return send(response, 200, { ready });
-      if (ready) return send(response, 200, await readFile(report, 'utf8'), html);
+      if (ready) {
+        const page = print ? render(JSON.parse(await readFile(join(workspace, folder, 'analysis.json'), 'utf8')))
+          : await readFile(report, 'utf8');
+        return send(response, 200, embed(page), html);
+      }
       return send(response, 404, { error: 'Report is pending.' });
     }
     return send(response, 404, { error: 'Page unavailable.' });

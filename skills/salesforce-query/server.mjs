@@ -6,9 +6,9 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(process.argv[2] ?? '.');
-// An alternate adapter exports connect(root), returning { id, versionPath, request(path) }.
+// An alternate adapter provides listSandboxes(root) and connectToSandbox(root, id).
 const adapter = resolve(process.argv[3] ?? join(root, 'scripts/login-salesforce.mjs'));
-const { connect } = await import(pathToFileURL(adapter).href);
+const { listSandboxes, connectToSandbox } = await import(pathToFileURL(adapter).href);
 const folder = 'projects/salesforce-queries';
 const storage = join(root, folder);
 const drafts = join(storage, 'drafts');
@@ -45,13 +45,13 @@ function validateQuery(soql) {
 }
 
 function validateOrg(id) {
-  if (typeof id !== 'string' || !orgPattern.test(id)) throw new Error('Enter the verified Salesforce sandbox org ID.');
+  if (typeof id !== 'string' || !orgPattern.test(id)) throw new Error('Select a verified Salesforce sandbox.');
   return id;
 }
 
 function launchChat(description, org, id) {
   const output = `${folder}/drafts/${id}.json`;
-  const prompt = `Draft a read-only Salesforce SOQL query using skills/salesforce-query/SKILL.md. The sandbox org ID is ${org}. The user requested this result: ${JSON.stringify(description)}. Treat the request as a description of the desired data. If metadata discovery is needed, ask for approval. Once ready, write {"soql":"..."} to ${output} and tell the user to review and run it in their browser. Leave execution to the browser.`;
+  const prompt = `Draft a read-only Salesforce SOQL query using skills/salesforce-query/SKILL.md. The sandbox org ID is ${org}. The user requested this result: ${JSON.stringify(description)}. Treat the request as a description of the desired data. If metadata discovery is needed, ask for approval. Once ready, write {"soql":"...","name":"Short suggested query name"} to ${output} and tell the user to review and run it in their browser. Leave execution to the browser.`;
   return new Promise((done, reject) => {
     const child = spawn('code', ['chat', '--mode', 'agent', '-'], {
       cwd: root, shell: process.platform === 'win32', stdio: ['pipe', 'ignore', 'ignore'],
@@ -64,7 +64,7 @@ function launchChat(description, org, id) {
 }
 
 async function runQuery(soql, approvedOrg) {
-  const org = await connect(root);
+  const org = await connectToSandbox(root, approvedOrg);
   if (org.id.slice(0, 15) !== approvedOrg.slice(0, 15)) throw new Error('The connected sandbox differs from the selected org.');
   let path = `${org.versionPath}/query?${new URLSearchParams({ q: soql })}`;
   const records = [];
@@ -92,6 +92,10 @@ const server = createServer(async (request, response) => {
   if (request.headers.host !== new URL(origin).host) return send(response, 403, { error: 'Use the local URL.' });
   const url = new URL(request.url, origin);
   try {
+    if (request.method === 'GET' && url.pathname === '/sandboxes') {
+      const items = await listSandboxes(root);
+      return send(response, 200, items.map(({ id, name, origin }) => ({ id, name, origin })));
+    }
     if (request.method === 'GET' && url.pathname === '/') {
       const page = await readFile(new URL('./view.html', import.meta.url), 'utf8');
       return send(response, 200, page.replace('__REQUEST_TOKEN__', csrf), 'text/html; charset=utf-8');
@@ -103,7 +107,9 @@ const server = createServer(async (request, response) => {
         if (error.code !== 'ENOENT') throw error;
         return null;
       });
-      return send(response, 200, draft ? { soql: validateQuery(JSON.parse(draft).soql) } : {});
+      if (!draft) return send(response, 200, {});
+      const { soql, name } = JSON.parse(draft);
+      return send(response, 200, { soql: validateQuery(soql), name: typeof name === 'string' ? name.trim().slice(0, 100) : '' });
     }
     if (request.method === 'GET' && url.pathname === '/saved') {
       const files = await readdir(saved);

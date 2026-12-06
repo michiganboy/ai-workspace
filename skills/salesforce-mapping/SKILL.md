@@ -9,7 +9,7 @@ Identify the requested Salesforce sandbox and scope. Use the workspace project w
 
 ## Map a Flow
 
-Confirm the Flow API name, intended version, and status. Use [Tooling API Flow](https://developer.salesforce.com/docs/platform/api-tooling/references/tooling-objects/tooling-flow.html) or [Flow metadata](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html) to retrieve the approved version. Map the entry conditions, executable steps, decisions with named outcomes, loops, screens, record or service calls, subflows, and fault paths when present. Trace connector targets from metadata. Distinguish a subflow boundary from a path actually inspected. Record the selected version and any unavailable branches.
+Confirm the Flow API name, intended version, and status. Use [Tooling API Flow](https://developer.salesforce.com/docs/platform/api-tooling/references/tooling-objects/tooling-flow.html) or [Flow metadata](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html) to retrieve the approved version. Map the entry conditions, executable steps, decisions with named outcomes, loops, screens, record or service calls, subflows, and fault paths when present. Trace connector targets from metadata. Distinguish a subflow boundary from a path actually inspected. Record the selected version and any unavailable branches. For large Flows, make the main map a readable overview of the major stages. Add detailed diagram sections for complex branches, fault handling, or subflows, with clear entry and exit labels so the views connect.
 
 ## Map an object
 
@@ -23,6 +23,6 @@ Distinguish a configured grant from access verified for a specific user or recor
 
 ## Render the browser map
 
-Use the [map input format](input-format.md). After workspace onboarding installs Mermaid, Playwright and Chromium, run `node skills/salesforce-mapping/render.mjs <project>/map.json`. Open the printed HTML URL in the user's browser. The report works offline after rendering. Select diagram nodes or use the node picker to inspect details and connections. In another workspace, install `mermaid` and `playwright` with npm and run `npx playwright install chromium`.
+Use the [map input format](input-format.md). After workspace onboarding installs Mermaid, Playwright and Chromium, run `node skills/salesforce-mapping/render.mjs <project>/map.json`. Open the printed HTML URL in the user's browser. The report works offline after rendering. The browser fits the entire selected diagram by default. Choose a detailed section when one is available, zoom for closer inspection, and use **Fit diagram** to reset. Select nodes or use the node picker to inspect details and connections. In another workspace, install `mermaid` and `playwright` with npm and run `npx playwright install chromium`.
 
 To preview without Salesforce access, use `node skills/salesforce-mapping/render.mjs skills/salesforce-mapping/examples/<flow|object|permissions>.json` and open the printed URL.

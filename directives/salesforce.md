@@ -15,9 +15,15 @@ Use Salesforce's [External Client App JWT setup guide](https://help.salesforce.c
    | `SF_INSTANCE_URL` | Sandbox My Domain HTTPS origin, e.g. `https://example--dev.sandbox.my.salesforce.com` |
    | `SF_LOGIN_URL` | `https://test.salesforce.com` or the same sandbox My Domain origin |
 
-4. Confirm in Copilot Chat that the app is ready and `.env` is filled in. Copilot runs `npm run salesforce:login` to sign the JWT locally, exchange it at the configured Salesforce login URL, and query the configured sandbox directly. The script reports the verified sandbox org ID and API version. Compare the ID with the value supplied by the admin.
+4. Confirm in Copilot Chat that the app is ready and `.env` is filled in. Copilot runs `npm run salesforce:login` to sign the JWT locally, exchange it at the configured Salesforce login URL, and query the configured sandbox directly. The script reads the org ID and display name from Salesforce, checks that the org is a sandbox, and saves verified entries in the local catalog for the browser views and project tools.
 
 The root `.env` and everything under `keys/` are ignored by Git. Keep their contents out of chat and project records. Share the public certificate with the sandbox admin and keep the private key local.
+
+## Multiple sandboxes
+
+Use the root `.env` for the primary sandbox. For each additional authorized sandbox, create a local file named `.env.sandbox.<label>` with the same four Salesforce settings. Use its My Domain, username, External Client App consumer key, and login URL. The same public certificate can be registered in each approved External Client App whose corresponding private key this workspace uses. Git ignores the profiles and the generated catalog.
+
+After the user confirms the apps and profiles are ready, run Salesforce verification in `/onboard`. It checks all configured profiles and lists only successfully verified sandboxes. The browser automatically selects a verified sandbox when only one is available.
 
 ## Discover and work in Salesforce
 

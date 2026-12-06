@@ -19,14 +19,29 @@ button.secondary{background:#eaf3f8;color:#16465a;border-color:#a8bdcd}button:di
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 th{background:#eaf3f8;white-space:nowrap}tbody tr:nth-child(even){background:#f7fafc}
 #count{color:var(--muted);margin-bottom:8px}.name{flex:1;min-width:175px;max-width:350px}.idle{color:var(--muted)}
+.theme-picker{display:inline-flex;align-items:center;gap:.4rem;font-size:.83rem;font-weight:650}.theme-picker select{margin:0;width:auto;font:inherit}.page-tools{display:flex;justify-content:flex-end}.page-tools label{margin-bottom:0}@media print{.page-tools,.theme-picker{display:none!important}}
+
+:root[data-theme=dark]{color-scheme:dark;--ink:#e5effb;--muted:#b2c6d7;--line:#385068;--accent:#19769a;--white:#172638}
+:root[data-theme=dark] body{background:#0e1925}
+:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{background:#102030;border-color:#506f88}
+:root[data-theme=dark] .query{color:#a4d9ed}
+:root[data-theme=dark] button.secondary,:root[data-theme=dark] th{background:#24405a;color:#e2f1fb;border-color:#506f88}
+:root[data-theme=dark] tbody tr:nth-child(even){background:#1d3044}
+
+#print-query{display:none}
+@media print{body{background:white;color:#172b3d}main{padding:0}
+.panel{background:white;border-color:#ccd9e2}.panel:first-of-type,.actions,.theme-picker,#status,label[for=soql],#soql{display:none!important}
+#print-query{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#172b3d}
+.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}
+th,td{color:#172b3d;border-color:#ccd9e2}}
 </style>
-<main>
+<main><div class="page-tools"><label class="theme-picker">Theme <select data-theme-picker><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <h1>Salesforce queries</h1>
 <p class="lead">Describe what you want to see, review the SOQL, and run it in your sandbox.</p>
 <section class="panel" aria-labelledby="draft-heading">
 <h2 id="draft-heading">Build a query</h2>
 <div class="grid">
-<label>Sandbox org ID<input id="org" placeholder="00D…" maxlength="18" autocomplete="off"></label>
+<label>Salesforce sandbox<select id="org"><option value="">Loading verified sandboxes…</option></select></label>
 <label>Saved queries<select id="saved"><option value="">Choose a saved query</option></select></label>
 </div>
 <form id="draft-form">
@@ -40,10 +55,13 @@ th{background:#eaf3f8;white-space:nowrap}tbody tr:nth-child(even){background:#f7
 <h2 id="query-heading">Review SOQL</h2>
 <label for="soql">Query</label>
 <textarea id="soql" class="query" rows="4" maxlength="10000" spellcheck="false" placeholder="SELECT … FROM …"></textarea>
+<pre id="print-query"></pre>
 <div class="actions">
 <button id="run" type="button">Run query</button>
 <label class="name">Save as<input id="name" placeholder="Give this query a name" maxlength="100"></label>
 <button id="save" class="secondary" type="button">Save query</button>
+<button id="copy" class="secondary" type="button">Copy query</button>
+<button id="print" class="secondary" type="button">Print / Save PDF</button>
 </div>
 </section>
 <p id="status" role="status"></p>
@@ -54,16 +72,36 @@ th{background:#eaf3f8;white-space:nowrap}tbody tr:nth-child(even){background:#f7
 </section>
 </main>
 <script type="module">
+const themePicker = document.querySelector('[data-theme-picker]');
+let initialTheme = 'light';
+try {
+  const savedTheme = localStorage.getItem('ai-workspace-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+} catch {}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themePicker.value = theme;
+  try { localStorage.setItem('ai-workspace-theme', theme); } catch {}
+}
+applyTheme(initialTheme);
+themePicker.addEventListener('change', () => {
+  applyTheme(themePicker.value);
+
+});
+
 const byId = (id) => document.getElementById(id);
 const org = byId('org');
 const soql = byId('soql');
 const saved = byId('saved');
 const status = byId('status');
+const sandboxHint = 'Run Salesforce verification from /onboard to load your sandboxes.';
 const table = byId('results');
 let definitions = [];
 let poll;
 let activeDraft = 0;
 let activeRun = 0;
+let lastSuggestedName = '';
+let requestedOrg = '';
 
 async function api(path, input) {
   const response = await fetch(path, input === undefined ? {} : {
@@ -81,6 +119,19 @@ async function loadSaved(selected) {
   saved.replaceChildren(new Option('Choose a saved query', ''), ...definitions.map((item) => new Option(item.name, item.id)));
   if (selected) saved.value = selected;
 }
+async function loadSandboxes() {
+  const items = await api('/sandboxes');
+  const previous = requestedOrg || org.value;
+  org.replaceChildren(new Option(items.length ? 'Choose a sandbox' : 'No verified sandboxes', ''),
+    ...items.map(({ id, name, origin }) => new Option(name ? name + ' · ' + new URL(origin).hostname : new URL(origin).hostname, id)));
+  if (items.some(({ id }) => id === previous)) org.value = previous;
+  else if (!requestedOrg && items.length === 1) org.value = items[0].id;
+  if (!items.length) status.textContent = sandboxHint;
+}
+function chosenOrg() {
+  if (!org.value) throw new Error(org.options.length === 1 ? sandboxHint : 'Choose a verified Salesforce sandbox.');
+  return org.value;
+}
 function clearResults() {
   activeRun++;
   table.hidden = true;
@@ -95,12 +146,21 @@ saved.addEventListener('change', () => {
   if (!item) return;
   stopDraft();
   clearResults();
+  requestedOrg = item.org;
   org.value = item.org;
   soql.value = item.soql;
   byId('name').value = item.name;
-  status.textContent = 'Saved query loaded. Run it to fetch fresh results.';
+  status.textContent = org.value
+    ? 'Saved query loaded. Run it to fetch fresh results.'
+    : 'This saved query’s sandbox is unavailable. Run Salesforce verification from /onboard.';
 });
-for (const field of [org, soql]) field.addEventListener('input', clearResults);
+org.addEventListener('change', () => {
+  requestedOrg = org.value;
+  stopDraft();
+  clearResults();
+  status.textContent = '';
+});
+soql.addEventListener('input', clearResults);
 
 byId('draft-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -110,7 +170,7 @@ byId('draft-form').addEventListener('submit', async (event) => {
   const description = byId('description').value;
   byId('draft-button').disabled = true;
   try {
-    const { id } = await api('/draft', { org: org.value.trim(), description });
+    const { id } = await api('/draft', { org: chosenOrg(), description });
     if (sequence !== activeDraft) return;
     status.textContent = 'Review the request in VS Code. The SOQL will appear here when Copilot saves it.';
     poll = setInterval(async () => {
@@ -119,6 +179,11 @@ byId('draft-form').addEventListener('submit', async (event) => {
         if (sequence !== activeDraft || !draft.soql) return;
         stopDraft();
         soql.value = draft.soql;
+        const nameField = byId('name');
+        if (draft.name && (!nameField.value.trim() || nameField.value === lastSuggestedName)) {
+          nameField.value = draft.name;
+          lastSuggestedName = draft.name;
+        }
         status.textContent = 'Draft ready. Review the SOQL and choose Run query.';
       } catch (error) {
         if (sequence !== activeDraft) return;
@@ -160,7 +225,7 @@ byId('run').addEventListener('click', async () => {
   byId('run').disabled = true;
   status.textContent = 'Running query against the verified sandbox…';
   try {
-    const { records, totalSize } = await api('/run', { soql: soql.value, org: org.value.trim() });
+    const { records, totalSize } = await api('/run', { soql: soql.value, org: chosenOrg() });
     if (sequence !== activeRun) return;
     const rows = records.map((record) => new Map(flatten(record)));
     const columns = [...new Set(rows.flatMap((row) => [...row.keys()]))];
@@ -183,7 +248,7 @@ byId('run').addEventListener('click', async () => {
 byId('save').addEventListener('click', async () => {
   byId('save').disabled = true;
   try {
-    const item = await api('/save', { soql: soql.value, org: org.value.trim(), name: byId('name').value });
+    const item = await api('/save', { soql: soql.value, org: chosenOrg(), name: byId('name').value });
     await loadSaved(item.id);
     status.textContent = 'Saved “' + item.name + '”.';
   } catch (error) {
@@ -192,6 +257,20 @@ byId('save').addEventListener('click', async () => {
     byId('save').disabled = false;
   }
 });
-loadSaved().catch((error) => { status.textContent = error.message; });
+Promise.all([loadSandboxes(), loadSaved()]).catch((error) => { status.textContent = error.message; });
+window.addEventListener('focus', () => loadSandboxes().catch((error) => { status.textContent = error.message; }));
+byId('copy').addEventListener('click', async () => {
+  if (!soql.value.trim()) { status.textContent = 'Draft or enter a query first.'; return; }
+  try {
+    await navigator.clipboard.writeText(soql.value);
+    status.textContent = 'Query copied.';
+  } catch {
+    soql.focus();
+    soql.select();
+    status.textContent = 'Query selected. Use your copy shortcut.';
+  }
+});
+window.addEventListener('beforeprint', () => { byId('print-query').textContent = soql.value; });
+byId('print').addEventListener('click', () => window.print());
 </script>
 </html>

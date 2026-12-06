@@ -1,9 +1,12 @@
-import { sign } from 'node:crypto';
-import { open, readFile, unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { randomUUID, sign } from 'node:crypto';
+import { open, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs, parseEnv, TextDecoder } from 'node:util';
 
+const workspace = fileURLToPath(new URL('../', import.meta.url));
+const registryName = '.salesforce-sandboxes.json';
+const profileName = /^\.env\.sandbox\.([a-z0-9][a-z0-9-]{0,49})$/;
 const sandboxLogin = 'https://test.salesforce.com';
 const sandboxOrigin = /^https:\/\/[a-z0-9-]+\.sandbox\.my\.salesforce\.com$/i;
 const orgId = /^00D[a-z0-9]{12}(?:[a-z0-9]{3})?$/i;
@@ -14,11 +17,14 @@ const get = (url, options = {}) => fetch(url, {
 });
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-export async function connect() {
-  const config = parseEnv(await readFile(new URL('../.env', import.meta.url), 'utf8'));
+export async function connect(root = workspace, profile = '.env') {
+  if (profile !== '.env' && !profileName.test(profile)) {
+    throw new Error('Invalid Salesforce sandbox profile.');
+  }
+  const config = parseEnv(await readFile(join(root, profile), 'utf8'));
   const required = ['SF_CLIENT_ID', 'SF_USERNAME', 'SF_INSTANCE_URL', 'SF_LOGIN_URL'];
   const missing = required.filter((name) => !config[name]?.trim());
-  if (missing.length) throw new Error(`Fill in .env before signing in: ${missing.join(', ')}.`);
+  if (missing.length) throw new Error(`Fill in the sandbox profile before signing in: ${missing.join(', ')}.`);
   if (!sandboxOrigin.test(config.SF_INSTANCE_URL)) {
     throw new Error('SF_INSTANCE_URL must be the sandbox My Domain HTTPS origin.');
   }
@@ -26,7 +32,7 @@ export async function connect() {
     throw new Error('SF_LOGIN_URL must be https://test.salesforce.com or the configured sandbox origin.');
   }
 
-  const key = await readFile(new URL('../keys/salesforce.key', import.meta.url));
+  const key = await readFile(join(root, 'keys', 'salesforce.key'));
   const claims = {
     iss: config.SF_CLIENT_ID,
     sub: config.SF_USERNAME,
@@ -66,7 +72,7 @@ export async function connect() {
   if (!Number.isFinite(version)) throw new Error('Salesforce did not advertise a supported REST API version.');
 
   const versionPath = `/services/data/v${version.toFixed(1)}`;
-  const query = new URLSearchParams({ q: 'SELECT Id, IsSandbox FROM Organization' });
+  const query = new URLSearchParams({ q: 'SELECT Id, Name, IsSandbox FROM Organization' });
   const verification = await request(`${versionPath}/query?${query}`);
   if (!verification.ok) throw new Error(`Salesforce API verification failed (HTTP ${verification.status}). Check the user’s API permissions.`);
   const [org] = (await verification.json()).records ?? [];
@@ -74,7 +80,61 @@ export async function connect() {
     throw new Error('The API response did not verify a Salesforce sandbox org.');
   }
 
-  return { id: org.Id, versionPath, request };
+  return {
+    id: org.Id, name: typeof org.Name === 'string' ? org.Name.trim() : '',
+    origin: config.SF_INSTANCE_URL, versionPath, request,
+  };
+}
+
+export async function listSandboxes(root = workspace) {
+  const file = await readFile(join(root, registryName), 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return '[]';
+    throw error;
+  });
+  return JSON.parse(file);
+}
+
+export async function connectToSandbox(root, id) {
+  const found = (await listSandboxes(root)).find((item) => item.id.slice(0, 15) === id.slice(0, 15));
+  if (!found) throw new Error('This sandbox has not been verified. Run Salesforce verification from onboarding.');
+  const org = await connect(root, found.profile);
+  if (org.id.slice(0, 15) !== id.slice(0, 15) || org.origin !== found.origin) {
+    throw new Error('The connected sandbox changed. Run onboarding again before continuing.');
+  }
+  return org;
+}
+
+async function verifyConfiguredSandboxes(root) {
+  const files = await readdir(root, { withFileTypes: true });
+  const extra = files.filter((file) => file.isFile() && profileName.test(file.name))
+    .map((file) => file.name).sort();
+  const defaultConfig = await readFile(join(root, '.env'), 'utf8').then(parseEnv, (error) => {
+    if (error.code === 'ENOENT') return {};
+    throw error;
+  });
+  const hasDefault = ['SF_CLIENT_ID', 'SF_USERNAME', 'SF_INSTANCE_URL'].some((key) => defaultConfig[key]?.trim());
+  const profiles = hasDefault || !extra.length ? ['.env', ...extra] : extra;
+  const attempts = await Promise.allSettled(profiles.map((profile) => connect(root, profile)));
+  const unique = new Map();
+  for (const [index, attempt] of attempts.entries()) {
+    const profile = profiles[index];
+    if (attempt.status === 'rejected') {
+      console.error(`${profile}: ${attempt.reason.message}`);
+      continue;
+    }
+    const { id, name, origin, versionPath } = attempt.value;
+    if (!unique.has(id.slice(0, 15))) unique.set(id.slice(0, 15), { id, name, origin, profile });
+    console.log(`Salesforce API verified for sandbox org ${id} (${new URL(origin).hostname}) using ${versionPath}.`);
+  }
+  const registry = join(root, registryName);
+  const temporary = registry + '.' + randomUUID() + '.tmp';
+  try {
+    await writeFile(temporary, JSON.stringify([...unique.values()], null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    await rename(temporary, registry);
+  } finally {
+    await unlink(temporary).catch((error) => { if (error.code !== 'ENOENT') throw error; });
+  }
+  if (!unique.size) process.exitCode = 1;
 }
 
 async function main() {
@@ -89,8 +149,7 @@ async function main() {
   });
   const [action = 'verify', method, path] = positionals;
   if (action === 'verify' && positionals.length <= 1 && !Object.keys(values).length) {
-    const org = await connect();
-    console.log(`Salesforce API verified for sandbox org ${org.id} using ${org.versionPath}.`);
+    await verifyConfiguredSandboxes(workspace);
     return;
   }
   if (action !== 'request' || positionals.length !== 3
@@ -100,10 +159,7 @@ async function main() {
     throw new Error('Usage: salesforce:login or salesforce:api -- METHOD /services/... --org-id <approved-org-id> [--body-file <path>] [--content-type <type>] [--output <path>]');
   }
 
-  const org = await connect();
-  if (org.id.slice(0, 15) !== values['org-id'].slice(0, 15)) {
-    throw new Error('The sandbox org ID differs from the approved target.');
-  }
+  const org = await connectToSandbox(workspace, values['org-id']);
   const body = values['body-file'] ? await readFile(values['body-file']) : undefined;
   const output = values.output ? await open(values.output, 'wx', 0o600) : undefined;
   let requestSucceeded = false;

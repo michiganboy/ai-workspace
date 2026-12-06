@@ -100,5 +100,66 @@
       "label": "Salesforce Flow metadata",
       "url": "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html"
     }
+  ],
+  "sections": [
+    {
+      "title": "Queue assignment and faults",
+      "nodes": [
+        {
+          "id": "urgent",
+          "type": "action",
+          "label": "Assign urgent queue",
+          "details": [
+            "Sets OwnerId to the Urgent Support queue."
+          ]
+        },
+        {
+          "id": "standard",
+          "type": "action",
+          "label": "Assign standard queue",
+          "details": [
+            "Sets OwnerId to the Service Intake queue."
+          ]
+        },
+        {
+          "id": "fault",
+          "type": "fault",
+          "label": "Capture assignment error",
+          "details": [
+            "Illustrates the fault connector from either assignment step."
+          ]
+        },
+        {
+          "id": "end",
+          "type": "start",
+          "label": "End",
+          "details": [
+            "No further steps on a successful assignment."
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "to": "end",
+          "label": "Success",
+          "from": "urgent"
+        },
+        {
+          "to": "end",
+          "label": "Success",
+          "from": "standard"
+        },
+        {
+          "to": "fault",
+          "label": "Fault",
+          "from": "urgent"
+        },
+        {
+          "to": "fault",
+          "label": "Fault",
+          "from": "standard"
+        }
+      ]
+    }
   ]
 }

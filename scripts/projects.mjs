@@ -3,13 +3,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projects = fileURLToPath(new URL('../projects/', import.meta.url));
+const localToolFolders = new Set(['salesforce-queries', 'salesforce-log-investigations']);
 const slugPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 async function main(args) {
   if (args.length === 0 || (args.length === 1 && args[0] === 'list')) {
     const entries = await readdir(projects, { withFileTypes: true });
     const names = entries
-      .filter((entry) => entry.isDirectory() && slugPattern.test(entry.name))
+      .filter((entry) => entry.isDirectory() && slugPattern.test(entry.name) && !localToolFolders.has(entry.name))
       .map((entry) => entry.name)
       .sort();
     console.log(names.length ? names.join('\n') : 'No projects yet.');
@@ -17,7 +18,7 @@ async function main(args) {
   }
 
   const [command, slug] = args;
-  if (args.length !== 2 || command !== 'new' || !slugPattern.test(slug ?? '')) {
+  if (args.length !== 2 || command !== 'new' || !slugPattern.test(slug ?? '') || localToolFolders.has(slug)) {
     throw new Error('Use projects.mjs list or projects.mjs new <lowercase-project-slug>.');
   }
 

@@ -49,34 +49,49 @@ function makeGraph(data) {
   return ['flowchart LR', ...declarations, ...connectors, ...styles].join('\n');
 }
 
-async function renderGraph(graph) {
+async function renderGraphs(graphs) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ path: mermaidPath });
-    return await page.evaluate(async (source) => {
+    return await page.evaluate(async (sources) => {
       window.mermaid.initialize({
         startOnLoad: false, securityLevel: 'strict', theme: 'base', htmlLabels: false,
         themeVariables: { fontFamily: 'system-ui, sans-serif', lineColor: '#678097', edgeLabelBackground: '#eaf2f8' },
         flowchart: { useMaxWidth: false, curve: 'basis', nodeSpacing: 36, rankSpacing: 64 },
       });
-      return (await window.mermaid.render('metadata-map', source)).svg;
-    }, graph);
+      const diagrams = [];
+      for (const [index, source] of sources.entries()) {
+        diagrams.push((await window.mermaid.render('metadata-map-' + index, source)).svg);
+      }
+      return diagrams;
+    }, graphs);
   } finally {
     await browser.close();
   }
 }
 
-function makePage(data, graph) {
+function makePage(data, maps, graphs) {
   const list = (items) => `<ul>${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`;
-  const byId = new Map(data.nodes.map((node) => [node.id, node]));
-  const details = data.nodes.map((node, index) => {
-    const connections = data.edges.filter(({ from, to }) => from === node.id || to === node.id)
-      .map(({ from, to, label }) => `${byId.get(from).label} → ${byId.get(to).label}${label ? ` · ${label}` : ''}`);
-    return `<article id="detail-${index}" ${index ? 'hidden' : ''}><p class="kind">${escape(node.type)}</p>
-      <h2>${escape(node.label)}</h2>${list(node.details)}
-      ${connections.length ? `<h3>Connections</h3>${list(connections)}` : ''}</article>`;
+  const panels = maps.map((map, mapIndex) => {
+    const byId = new Map(map.nodes.map((node) => [node.id, node]));
+    const details = map.nodes.map((node, index) => {
+      const connections = map.edges.filter(({ from, to }) => from === node.id || to === node.id)
+        .map(({ from, to, label }) => `${byId.get(from).label} → ${byId.get(to).label}${label ? ` · ${label}` : ''}`);
+      return `<article data-detail="${index}" ${index ? 'hidden' : ''}><p class="kind">${escape(node.type)}</p>
+        <h2>${escape(node.label)}</h2>${list(node.details)}
+        ${connections.length ? `<h3>Connections</h3>${list(connections)}` : ''}</article>`;
+    }).join('');
+    return `<section class="map-view" ${mapIndex ? 'hidden' : ''} aria-label="${escape(map.viewTitle)}">
+      <h2 class="map-heading">${escape(map.viewTitle)}</h2>
+      <div class="layout"><section class="panel" aria-label="Relationship diagram">
+      <div class="toolbar"><label for="node-${mapIndex}">Inspect</label><select id="node-${mapIndex}">${map.nodes.map(({ label }, index) => `<option value="${index}">${escape(label)}</option>`).join('')}</select>
+      <button data-zoom="out" type="button" aria-label="Zoom out">−</button><button data-zoom="in" type="button" aria-label="Zoom in">+</button>
+      <button data-zoom="fit" type="button">Fit diagram</button></div>
+      <div class="graph" tabindex="0" aria-label="Scrollable diagram">${graphs[mapIndex]}</div></section>
+      <aside class="panel inspector" aria-label="Node details" aria-live="polite">${details}</aside></div>
+      </section>`;
   }).join('');
 
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -92,54 +107,93 @@ h2{font-size:1.2rem}h3{font-size:.95rem;margin-top:.8rem}a{color:#146285}.kind,.
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:1px solid #cddde8}
 .toolbar label{font-weight:700;margin-right:4px}select,button{border:1px solid #9eb7c9;border-radius:6px;color:#24445d;background:#f3f8fb;padding:6px 9px;font:inherit}
 button{cursor:pointer;min-width:38px}.graph{overflow:auto;padding:14px;text-align:center;min-height:260px}
-.graph svg{display:inline-block;min-width:100%;height:auto;vertical-align:middle}
+.graph svg{display:block;width:100%;max-width:none;height:auto}
+.view-picker{display:flex;gap:8px;align-items:center;margin-top:1rem}.map-heading{margin-top:1rem}.map-heading+.layout{margin-top:.45rem}
 .graph .node{cursor:pointer}.graph .node.active>rect,.graph .node.active>polygon,.graph .node.active>path{stroke:#0d547a!important;stroke-width:3px!important}
 .inspector,.footer{padding:15px}.footer{margin-top:14px}ul{padding-left:20px;margin:.45rem 0 .75rem}
 @media(max-width:780px){.layout{grid-template-columns:1fr}}
-@media print{.toolbar{display:none}.layout{display:block}.graph svg{width:100%!important;min-width:0}.inspector article[hidden]{display:block}.inspector article{break-inside:avoid;margin-top:12px}}
+@media print{.toolbar,.view-picker{display:none}.map-view[hidden]{display:block}.map-view+.map-view{break-before:page}.layout{display:block}.graph svg{width:100%!important;max-height:7in}.inspector article[hidden]{display:block}.inspector article{break-inside:avoid;margin-top:12px}body{background:#fff!important;color:#1b3045!important}.panel,.graph{background:#fff!important;color:#1b3045!important}}
+.theme-picker{display:inline-flex;align-items:center;gap:.4rem;font-size:.83rem;font-weight:650}.theme-picker select{margin:0;width:auto;font:inherit}.page-tools{display:flex;justify-content:flex-end}.page-tools label{margin-bottom:0}.page-tools{gap:.65rem}@media print{.page-tools,.theme-picker{display:none!important}}
+
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] body{background:#10202e;color:#e5effa}
+:root[data-theme=dark] .panel{background:#1a3043;border-color:#476179}
+:root[data-theme=dark] .toolbar{border-color:#476179}
+:root[data-theme=dark] .kind,:root[data-theme=dark] .subtitle{color:#afc6d9}
+:root[data-theme=dark] a{color:#9dd9f3}
+:root[data-theme=dark] select,:root[data-theme=dark] button{background:#233e55;color:#e5effa;border-color:#658097}
+:root[data-theme=dark] .graph{background:#16293a}
+:root[data-theme=dark] .graph .flowchart-link{stroke:#98b4cc!important}
+:root[data-theme=dark] .graph marker path{fill:#98b4cc!important;stroke:#98b4cc!important}
 </style>
-<main><p class="kind">${labels[data.kind]}</p><h1>${escape(data.title)}</h1>
+<main><div class="page-tools"><button id="print-map" type="button">Print / Save PDF</button><label class="theme-picker">Theme <select data-theme-picker><option value="light">Light</option><option value="dark">Dark</option></select></label></div><p class="kind">${labels[data.kind]}</p><h1>${escape(data.title)}</h1>
 <p class="subtitle">${escape(data.subtitle)}</p><p class="summary">${escape(data.summary)}</p>
-<div class="layout"><section class="panel" aria-label="Relationship diagram">
-<div class="toolbar"><label for="node">Inspect</label><select id="node">${data.nodes.map(({ label }, index) => `<option value="${index}">${escape(label)}</option>`).join('')}</select>
-<button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div>
-<div class="graph">${graph}</div></section>
-<aside class="panel inspector" aria-label="Node details" aria-live="polite">${details}</aside></div>
+${maps.length > 1 ? `<div class="view-picker"><label for="map-view">Diagram section</label><select id="map-view">
+${maps.map(({ viewTitle }, index) => `<option value="${index}">${escape(viewTitle)}</option>`).join('')}</select></div>` : ''}
+${panels}
 <section class="panel footer"><h2>Coverage</h2>${list(data.coverage)}
 <h2>Sources</h2><ul>${links(data.sources)}</ul></section></main>
 <script>
-const picker = document.getElementById('node');
-const svg = document.querySelector('.graph svg');
-const nodes = Array.from(svg.querySelectorAll('g.node'));
+const themePicker = document.querySelector('[data-theme-picker]');
+let initialTheme = 'light';
+try {
+  const savedTheme = localStorage.getItem('ai-workspace-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+} catch {}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themePicker.value = theme;
+  try { localStorage.setItem('ai-workspace-theme', theme); } catch {}
+}
+applyTheme(initialTheme);
+themePicker.addEventListener('change', () => {
+  applyTheme(themePicker.value);
+
+});
+
+document.getElementById('print-map').addEventListener('click', () => window.print());
+const views = [...document.querySelectorAll('.map-view')];
+document.getElementById('map-view')?.addEventListener('change', (event) => {
+  views.forEach((view, index) => { view.hidden = index !== Number(event.target.value); });
+});
 function indexOf(node) { return node.id.match(/(?:^|-)flowchart-m(\\d+)-/)?.[1]; }
-function select(index) {
-  picker.value = index;
-  for (const item of document.querySelectorAll('.inspector article')) item.hidden = item.id !== 'detail-' + index;
-  for (const node of nodes) node.classList.toggle('active', indexOf(node) === String(index));
+for (const view of views) {
+  const picker = view.querySelector('.toolbar select');
+  const graph = view.querySelector('.graph');
+  const svg = graph.querySelector('svg');
+  const nodes = [...svg.querySelectorAll('g.node')];
+  function select(index) {
+    picker.value = index;
+    for (const item of view.querySelectorAll('.inspector article')) item.hidden = item.dataset.detail !== String(index);
+    for (const node of nodes) node.classList.toggle('active', indexOf(node) === String(index));
+  }
+  picker.addEventListener('change', () => select(picker.value));
+  for (const node of nodes) {
+    const index = indexOf(node);
+    if (index !== undefined) node.addEventListener('click', () => select(index));
+  }
+  let zoom = 100;
+  for (const button of view.querySelectorAll('[data-zoom]')) {
+    button.addEventListener('click', () => {
+      const action = button.dataset.zoom;
+      zoom = action === 'fit' ? 100 : Math.max(60, Math.min(300, zoom + (action === 'in' ? 25 : -25)));
+      svg.style.width = zoom + '%';
+      if (action === 'fit') graph.scrollTo(0, 0);
+    });
+  }
+  select('0');
 }
-picker.addEventListener('change', () => select(picker.value));
-for (const node of nodes) {
-  const index = indexOf(node);
-  if (index !== undefined) node.addEventListener('click', () => select(index));
-}
-let zoom = 100;
-for (const [id, delta] of [['zoom-out', -20], ['zoom-in', 20]]) {
-  document.getElementById(id).addEventListener('click', () => {
-    zoom = Math.max(60, Math.min(220, zoom + delta));
-    svg.style.width = zoom + '%';
-    svg.style.minWidth = '0';
-  });
-}
-select('0');
 </script></html>`;
 }
 
 try {
   const input = resolve(process.argv[2] ?? 'map.json');
   const data = JSON.parse(await readFile(input, 'utf8'));
-  const svg = await renderGraph(makeGraph(data));
+  const maps = [{ ...data, viewTitle: data.sections?.length ? 'Overview' : 'Diagram' },
+    ...(data.sections ?? []).map(({ title, nodes, edges }) => ({ kind: data.kind, viewTitle: title, nodes, edges }))];
+  const diagrams = await renderGraphs(maps.map(makeGraph));
   const output = join(dirname(input), basename(input, extname(input)) + '.html');
-  await writeFile(output, makePage(data, svg));
+  await writeFile(output, makePage(data, maps, diagrams));
   console.log(pathToFileURL(output).href);
 } catch (error) {
   console.error(error.message);

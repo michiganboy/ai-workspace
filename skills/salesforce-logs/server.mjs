@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = resolve(process.argv[2] ?? '.');
 const adapter = resolve(process.argv[3] ?? join(root, 'scripts/login-salesforce.mjs'));
-const { connect } = await import(pathToFileURL(adapter).href);
+const { listSandboxes, connectToSandbox } = await import(pathToFileURL(adapter).href);
 const folder = 'projects/salesforce-log-investigations';
 const storage = join(root, folder);
 const token = randomBytes(24).toString('hex');
@@ -113,7 +113,7 @@ async function search(input) {
       || !input.sources.length || input.sources.some((key) => !Object.hasOwn(sources, key))
       || typeof input.term !== 'string' || input.term.length > 100
       || ![1, 6, 24, 72, 168].includes(input.hours)) throw new Error('Choose a sandbox org, source, and time window.');
-  const org = await connect(root);
+  const org = await connectToSandbox(root, input.org);
   if (org.id.slice(0, 15) !== input.org.slice(0, 15)) throw new Error('The connected sandbox differs from the selected org.');
   const cutoff = new Date(Date.now() - input.hours * 3600000).toISOString().replace(/\.\d+Z$/, 'Z');
   const keys = [...new Set(input.sources)];
@@ -147,6 +147,10 @@ const server = createServer(async (request, response) => {
   if (request.headers.host !== new URL(origin).host) return send(response, 403, { error: 'Use the local URL.' });
   const url = new URL(request.url, origin);
   try {
+    if (request.method === 'GET' && url.pathname === '/sandboxes') {
+      const items = await listSandboxes(root);
+      return send(response, 200, items.map(({ id, name, origin }) => ({ id, name, origin })));
+    }
     if (request.method === 'GET' && url.pathname === '/') {
       const page = await readFile(new URL('./view.html', import.meta.url), 'utf8');
       return send(response, 200, page.replace('__REQUEST_TOKEN__', token), 'text/html; charset=utf-8');

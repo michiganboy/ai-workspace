@@ -14,13 +14,27 @@ legend + label{margin-left:0}.actions{display:flex;gap:12px;align-items:center;f
 th{color:#c4dbef}td{overflow-wrap:anywhere}.message{font:13px/1.5 ui-monospace,monospace;min-width:260px}.error{color:#ffa5a7;font-weight:750}
 .result-button{font-size:.83rem;background:#243c55;color:#e8f1fb;white-space:nowrap}ul{padding-left:1.4rem;margin:.35rem 0 .7rem}h3{font-size:.95rem;margin-top:10px}
 @media(max-width:650px){.fields{grid-template-columns:1fr}}
+.theme-picker{display:inline-flex;align-items:center;gap:.4rem;font-size:.83rem;font-weight:650}.theme-picker select{margin:0;width:auto;font:inherit}.page-tools{display:flex;justify-content:flex-end}.page-tools label{margin-bottom:0}.page-tools{gap:.65rem}@media print{.page-tools,.theme-picker{display:none!important}}
+
+:root{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+:root[data-theme=light] body{background:#edf4f8;color:#21374b}
+:root[data-theme=light] .muted,:root[data-theme=light] #status{color:#52697c}
+:root[data-theme=light] .panel{background:#fff;border-color:#c6d9e7}
+:root[data-theme=light] .fields input,:root[data-theme=light] .fields select,:root[data-theme=light] .theme-picker select{background:#f5f9fb;border-color:#9db6c9}
+:root[data-theme=light] th{color:#334e64}
+:root[data-theme=light] th,:root[data-theme=light] td{border-color:#d8e5ef}
+:root[data-theme=light] .error{color:#9b3037}
+:root[data-theme=light] .result-button{background:#e7f1f7;color:#1c4d66;border-color:#9db6c9}
+@media print{body{background:white!important;color:#1b3045!important}main{padding:0}.panel{background:white!important;border-color:#c8d7e5!important}
+#filters,#status,.result-button,th:last-child,td:last-child{display:none}.table-scroll{overflow:visible}
+thead{display:table-header-group}tr,li{break-inside:avoid}th,td,.muted{color:#1b3045!important}.message{min-width:0}}
 </style>
-<main>
+<main><div class="page-tools"><button id="print" type="button">Print / Save PDF</button><label class="theme-picker">Theme <select data-theme-picker><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <h1>Salesforce log explorer</h1>
 <p class="muted">Search recent sandbox logs and investigate a matching event.</p>
 <form id="filters" class="panel">
 <div class="fields">
-<label>Sandbox org ID<input id="org" required maxlength="18" placeholder="00D…" autocomplete="off"></label>
+<label>Salesforce sandbox<select id="org" required><option value="">Loading verified sandboxes…</option></select></label>
 <label>Search logs<input id="term" maxlength="100" placeholder="Keyword, error, or request ID"></label>
 <label>Time window<select id="hours"><option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option><option value="72">Past 3 days</option><option value="168">Past 7 days</option></select></label>
 </div>
@@ -51,8 +65,26 @@ th{color:#c4dbef}td{overflow-wrap:anywhere}.message{font:13px/1.5 ui-monospace,m
 <section class="panel" id="coverage" hidden><h2>Search coverage</h2><ul id="sources"></ul></section>
 </main>
 <script type="module">
+const themePicker = document.querySelector('[data-theme-picker]');
+let initialTheme = 'dark';
+try {
+  const savedTheme = localStorage.getItem('ai-workspace-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') initialTheme = savedTheme;
+} catch {}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themePicker.value = theme;
+  try { localStorage.setItem('ai-workspace-theme', theme); } catch {}
+}
+applyTheme(initialTheme);
+themePicker.addEventListener('change', () => {
+  applyTheme(themePicker.value);
+
+});
+
 const byId = (id) => document.getElementById(id);
 const status = byId('status');
+const orgSelect = byId('org');
 const table = byId('results');
 const rows = table.tBodies[0];
 const investigation = byId('investigation');
@@ -68,6 +100,15 @@ async function api(path, input) {
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
   return result;
+}
+async function loadSandboxes() {
+  const items = await api('/sandboxes');
+  const previous = orgSelect.value;
+  orgSelect.replaceChildren(new Option(items.length ? 'Choose a sandbox' : 'No verified sandboxes', ''),
+    ...items.map(({ id, name, origin }) => new Option(name ? name + ' · ' + new URL(origin).hostname : new URL(origin).hostname, id)));
+  if (items.some(({ id }) => id === previous)) orgSelect.value = previous;
+  else if (items.length === 1) orgSelect.value = items[0].id;
+  if (!items.length) status.textContent = 'Run Salesforce verification from /onboard to load your sandboxes.';
 }
 function fillList(id, values) {
   byId(id).replaceChildren(...values.map((value) => {
@@ -117,7 +158,7 @@ byId('filters').addEventListener('submit', async (event) => {
   byId('coverage').hidden = true;
   byId('search').disabled = true;
   status.textContent = 'Searching the selected sandbox sources…';
-  const org = byId('org').value.trim();
+  const org = orgSelect.value;
   try {
     const { results, coverage } = await api('/search', {
       org, term: byId('term').value.trim(), hours: Number(byId('hours').value),
@@ -155,5 +196,8 @@ byId('filters').addEventListener('submit', async (event) => {
     byId('search').disabled = false;
   }
 });
+byId('print').addEventListener('click', () => window.print());
+loadSandboxes().catch((error) => { status.textContent = error.message; });
+window.addEventListener('focus', () => loadSandboxes().catch((error) => { status.textContent = error.message; }));
 </script>
 </html>

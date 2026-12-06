@@ -13,9 +13,11 @@ Plan, carry out, and resume Salesforce sandbox projects and weekly meal plans wi
 - [Search Salesforce logs](#search-salesforce-logs)
 - [Plan meals and shop at ALDI](#plan-meals-open-your-calendar-and-shop-at-aldi)
 - [Weekly calendar and recipe screenshots](#weekly-calendar-example)
+- [Shopping list screenshot](#shopping-list-example)
 - [Export a PDF](#export-a-pdf)
 - [Set your name](#set-your-name)
 - [Research a stock](#research-a-stock-in-the-browser)
+- [Packages and skills](#packages-and-skills)
 
 ## 1. Open the workspace
 
@@ -32,13 +34,13 @@ In VS Code, choose **File → Open Folder** and open the cloned `ai-workspace` f
 
 1. Open a new Copilot Chat. If the session picker offers **Local**, select it to run workspace prompt files.
 2. Type `/onboard` in the chat box and press Enter. Copilot runs `npm run setup` for you. Approve it if VS Code asks. Setup uses bundled defaults and installs the PDF and diagram dependencies, Playwright CLI, and Chromium, then creates your local settings and Salesforce key pair. The first run needs internet access.
-3. Add your [preferred name](#set-your-name) to `.env`, then tell Copilot whether you'd like to start or continue a project.
+3. Add your [preferred name](#set-your-name) to `.env`. Copilot greets you by name and local time, then asks whether to start a project or continue one. Choose an existing project from the pick list or numbered choices in chat.
 
 If `/onboard` doesn't appear, send **“Read `directives/onboarding.md` and follow it.”** You can also run `npm run setup` yourself in the VS Code terminal. Running setup again preserves the existing files. [VS Code prompt file documentation](https://code.visualstudio.com/docs/agent-customization/prompt-files)
 
 ## 3. Connect your Salesforce sandbox
 
-Ask your sandbox admin for the sandbox My Domain URL, org ID, and full sandbox username. Send the admin **`keys/salesforce.crt`** so they can upload it to an External Client App with OAuth JWT Bearer Flow enabled, pre-authorize your user, and give you the app’s consumer key. The certificate is valid for one year. [Salesforce External Client App setup](https://help.salesforce.com/s/articleView?id=sf.meta_configure_oauth_jwt_flow_external_client_apps.htm&language=en_US&type=5)
+Ask your sandbox admin for the sandbox My Domain URL and full sandbox username. Send the admin **`keys/salesforce.crt`** so they can upload it to an External Client App with OAuth JWT Bearer Flow enabled, pre-authorize your user, and give you the app’s consumer key. The certificate is valid for one year. [Salesforce External Client App setup](https://help.salesforce.com/s/articleView?id=sf.meta_configure_oauth_jwt_flow_external_client_apps.htm&language=en_US&type=5)
 
 Open **`.env`** at the root of the workspace and fill in these values locally.
 
@@ -51,11 +53,13 @@ Open **`.env`** at the root of the workspace and fill in these values locally.
 
 Keep `.env` and `keys/salesforce.key` on your machine and out of chat. Git ignores both. When setup is ready, tell Copilot **“The External Client App is ready and I’ve filled in .env. Verify my sandbox connection.”**
 
-Copilot exchanges the signed JWT directly with Salesforce and runs a read-only API query. It reports the sandbox org ID so you can compare it with the one your admin supplied. You can also run the same check from the workspace terminal with `npm run salesforce:login`.
+Copilot exchanges the signed JWT directly with Salesforce and runs a read-only API query. It finds the org ID automatically and adds the verified sandbox to the dropdown in each Salesforce browser view. You can also run the same check from the workspace terminal with `npm run salesforce:login`.
+
+For multiple sandboxes, add one local `.env.sandbox.<label>` profile per additional sandbox with the same four settings. Once each External Client App is authorized, run `/onboard` to verify all profiles. If only one sandbox verifies successfully, the browser selects it automatically.
 
 ## 4. Start a project or pick up where you left off
 
-- **Start a project.** Ask for the Salesforce outcome you need. Copilot looks up the official skills and supported tools for Salesforce admin and developer work. If it needs to inspect the org to plan the work, it asks you to approve a read-only discovery plan first. For example, say “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Give Copilot your sandbox org ID. It creates a project folder and drafts a plan with scope and verification steps.
+- **Start a project.** Ask for the Salesforce outcome you need. Copilot looks up the official skills and supported tools for Salesforce admin and developer work. If it needs to inspect the org to plan the work, it asks you to approve a read-only discovery plan first. For example, say “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Choose a verified sandbox if you have more than one. It creates a project folder and drafts a plan with scope and verification steps.
 - **Approve the plan.** Review the proposed changes and explicitly approve the revision when it’s ready, for example “I approve revision 1 for the verified sandbox.” Copilot’s workspace instructions tell it to wait for approval before implementation or project operations in Salesforce.
 - **Resume later.** Run `/onboard` in a fresh chat and select the existing project. Copilot reads the plan and progress notes, summarizes where it left off, and asks you to confirm before resuming.
 
@@ -69,9 +73,9 @@ Copilot exchanges the signed JWT directly with Salesforce and runs a read-only A
 
 ## Query Salesforce and save queries
 
-Run **`/salesforce-query`** in Copilot Chat to open the local query view. Enter the sandbox org ID reported by onboarding and describe what you’d like to see. **Draft with Copilot** opens the request in VS Code. When the draft is ready, review the SOQL in the browser and select **Run query** to load the results table.
+Run **`/salesforce-query`** in Copilot Chat to open the local query view. Choose a verified sandbox from the dropdown and describe what you’d like to see. **Draft with Copilot** opens the request in VS Code. When the draft is ready, review the SOQL in the browser and select **Run query** to load the results table.
 
-Enter a name and select **Save query** to keep the SOQL and sandbox ID locally. Later, choose it from **Saved queries** and run it again for fresh results. Each run displays up to 500 rows. Saving a query stores its definition and leaves the returned rows in the current browser session.
+Copilot suggests an editable name for each draft. Select **Copy query** to copy the SOQL, or use the suggested name and select **Save query** to keep the SOQL and sandbox ID locally. Later, choose it from **Saved queries** and run it again for fresh results. Each run displays up to 500 rows. Saving a query stores its definition and leaves the returned rows in the current browser session.
 
 ![Salesforce query view with sample SOQL and a fictional results table](skills/salesforce-query/examples/query-preview.png)
 
@@ -83,12 +87,14 @@ Enter a name and select **Save query** to keep the SOQL and sandbox ID locally. 
 | `/map-object` | The object and related fields, relationships, page layouts, Lightning pages, list views, triggers, automation, and access controls. |
 | `/map-permissions` | Permission assignments and groups, their object and field grants, and separate record-sharing paths. |
 
-Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Click a node or select it from the dropdown to inspect details. Each map records the scope and anything discovery could not verify.
+Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Each diagram fits its browser panel by default. Click a node to inspect it. Use the zoom controls for a closer look and **Fit diagram** to reset. Large Flows can include an overview and detailed views in the **Diagram section** dropdown. Each map records the scope and anything discovery could not verify.
 
 <details>
 <summary>View sample Flow map</summary>
 
 ![A Salesforce Flow diagram with decision branches and fault paths](skills/salesforce-mapping/examples/flow-preview.png)
+
+![A detailed view of the queue assignment and fault branches](skills/salesforce-mapping/examples/flow-detail-preview.png)
 
 </details>
 
@@ -108,7 +114,7 @@ Give Copilot a Flow or object API name, or a user, group, permission set, or oth
 
 ## Search Salesforce logs
 
-Run **`/salesforce-logs`** to open the browser log explorer. Enter the verified sandbox org ID, choose sources and a time window, and search for a term, request ID, or errors. The view can read Apex debug logs, Event Monitoring files, Async Apex jobs, Setup Audit Trail, and login history when the org exposes them. Flow and Platform Event subscriber traces can appear in Apex debug logs.
+Run **`/salesforce-logs`** to open the browser log explorer. Choose a verified sandbox, sources, and a time window, and search for a term, request ID, or errors. The view can read Apex debug logs, Event Monitoring files, Async Apex jobs, Setup Audit Trail, and login history when the org exposes them. Flow and Platform Event subscriber traces can appear in Apex debug logs.
 
 Choose **Investigate** beside a match to send the selected excerpt to Copilot. Review any follow-up discovery in chat. The browser displays the cause, evidence, and next steps when Copilot finishes. Search coverage shows skipped or unavailable sources and sampling limits.
 
@@ -122,7 +128,7 @@ Run these in Copilot Chat with the repo open. If your chat session doesn't show 
 | --- | --- |
 | `/meal-plan` | Plans the requested week and, after approval, builds a browser calendar with a photo, ingredients, and cooking instructions for each meal. [Meal planning skill](skills/weekly-meals/SKILL.md) |
 | `/open-calendar` | Opens the selected week's saved calendar in your browser. [Calendar prompt](.github/prompts/open-calendar.prompt.md) |
-| `/shopping-list` | Turns the selected week’s ingredients into a printable grocery checklist grouped by store section. [Shopping list instructions](skills/weekly-meals/SKILL.md#in-store-shopping-list) |
+| `/shopping-list` | Turns the selected week’s ingredients into a printable grocery checklist grouped by meal with thumbnails and ingredient checkboxes. [Shopping list instructions](skills/weekly-meals/SKILL.md#in-store-shopping-list) |
 | `/shop-aldi` | Reviews a combined shopping list with you and adds approved items to your ALDI cart after you sign in and hand over the browser. [ALDI shopping skill](skills/aldi-cart/SKILL.md) |
 
 Both shopping commands ask about a grocery budget if you have one. Copilot compares available prices and pack sizes, then shows how the grocery total compares with your budget.
@@ -139,12 +145,21 @@ Click any meal card to open its photo, ingredients, and cooking instructions.
 
 To open the interactive sample, run `/open-calendar example` in Copilot Chat.
 
+### Shopping list example
+
+Use `/shopping-list example` to open the sample checklist. The list starts with empty ingredient checkboxes beside each meal and its photo.
+
+![Shopping checklist grouped into meals with photo thumbnails and empty ingredient checkboxes](skills/weekly-meals/examples/shopping-list-preview.png)
+
 ## Export a PDF
+
+Each browser view has a **Theme** selector and a print control. Choose **Save as PDF** in the browser’s print dialog. Open a recipe and choose **Print recipe** for that recipe alone. The query view includes the SOQL and displayed result rows, the log view includes the matches and any investigation, and Salesforce maps include the overview and available detail sections.
 
 Once onboarding finishes, ask Copilot **“Make a PDF of this week's menu”** or **“Export my project plan as a PDF.”** You can also run the command directly for a local Markdown or HTML document in a project folder.
 
 ```sh
 npm run pdf -- projects/weekly-menu/calendar.html
+npm run pdf -- projects/weekly-menu/shopping-list.html
 npm run pdf -- projects/account-intake/PLAN.md
 ```
 
@@ -158,7 +173,7 @@ After onboarding creates your local `.env`, add or fill in the following line, u
 WORKSPACE_USER_NAME="Carly"
 ```
 
-Run `/onboard` again so Copilot reads the updated name. Salesforce sign-in is only needed for Salesforce work.
+Run `/onboard` again so Copilot reads the updated name and greets you based on your local time. Salesforce sign-in is only needed for Salesforce work.
 
 ## Research a stock in the browser
 
@@ -169,3 +184,25 @@ Use **View NVDA example** to see the ticker strip, price and volume charts, comp
 ![NVIDIA stock research dashboard with ticker, price, and volume charts](skills/stock-analysis/examples/nvidia-dashboard.png)
 
 You can also type `/stock-analysis NVDA` in chat or run `node skills/stock-analysis/gui.mjs` from the workspace terminal and open the URL it prints. Browser-to-chat handoff requires the [VS Code command-line launcher](https://code.visualstudio.com/docs/configure/command-line#_start-chat-from-the-command-line) and a signed-in Copilot session. [Stock analysis skill](skills/stock-analysis/SKILL.md)
+
+## Packages and skills
+
+`/onboard` installs the dependencies from [package.json](package.json) and downloads Chromium.
+
+| Package | Used for |
+| --- | --- |
+| `@playwright/cli` | Visible, interactive browser sessions for ALDI cart assistance |
+| `playwright` | Browser rendering for PDF exports and Salesforce diagrams |
+| `markdown-it` | Rendering Markdown project documents for PDF |
+| `mermaid` | Flow, object, and permissions diagrams |
+| `selfsigned` | Generating the local Salesforce JWT certificate and private key |
+
+| Skill | Chat command or trigger |
+| --- | --- |
+| [Weekly meals](skills/weekly-meals/SKILL.md) | `/meal-plan`, `/open-calendar`, and `/shopping-list` |
+| [ALDI cart](skills/aldi-cart/SKILL.md) | `/shop-aldi` |
+| [Stock analysis](skills/stock-analysis/SKILL.md) | `/stock-analysis` |
+| [Salesforce query](skills/salesforce-query/SKILL.md) | `/salesforce-query` |
+| [Salesforce logs](skills/salesforce-logs/SKILL.md) | `/salesforce-logs` |
+| [Salesforce mapping](skills/salesforce-mapping/SKILL.md) | `/map-flow`, `/map-object`, and `/map-permissions` |
+| [Project handoff](skills/write-handoff/SKILL.md) | Ask Copilot to save a checkpoint or prepare a handoff |

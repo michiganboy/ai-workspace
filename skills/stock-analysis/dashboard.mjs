@@ -74,7 +74,7 @@ export function render(data) {
     return `<div class="quote"><div>${link(url, symbol)} <b>${money(price, currency)}</b>
       <span class="${direction}">${change}</span></div><small>${html(session)} · ${stamp(asOf)}</small></div>`;
   }).join('');
-  return `<!doctype html><html lang="en"><meta charset="utf-8">
+  return `<!doctype html><html lang="en" data-theme="dark"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${html(symbol)} stock analysis</title>
 <style>
@@ -108,6 +108,14 @@ table{border-collapse:collapse;margin-top:8px;width:100%}th,td{text-align:left;b
 .scenario-title,footer h2{margin-top:18px}.panel h2+p,.panel h3+p{margin-top:6px}
 @media(max-width:700px){.charts{grid-template-columns:1fr}.quote{padding:10px 12px}}
 @media print{.panel{break-inside:avoid}.ticker-track{animation:none;min-width:100%;width:auto}.ticker-group{flex-wrap:wrap}.ticker-group[aria-hidden],.ticker-control,.ticker-toggle{display:none}}
+
+:root[data-theme=light]{color-scheme:light;--bg:#eef4f8;--panel:#fff;--border:#c7d8e6;--muted:#4b647c;--ink:#20374c;--accent:#126f61}
+:root[data-theme=light] .ticker{background:#e3eef6}
+:root[data-theme=light] .down{color:#a02937}
+.report-tools{display:flex;justify-content:flex-end;gap:.6rem}.report-tools button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:5px;padding:.25rem .45rem;cursor:pointer}.theme-picker{display:inline-flex;gap:.4rem;align-items:center;font-size:.8rem;font-weight:650}
+.theme-picker select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:.25rem .4rem}
+:root[data-embedded] .report-tools{display:none}
+@media print{.report-tools{display:none}:root{color-scheme:light;--bg:#fff;--panel:#fff;--ink:#20374c;--border:#bfcfdd;--muted:#4b647c;--accent:#126f61}.ticker{background:#edf4fa}.down{color:#a02937}}
 </style>
 <header class="ticker" aria-label="Stock ticker snapshot">
 <input class="ticker-toggle" type="checkbox" id="ticker-pause" aria-label="Pause ticker">
@@ -118,6 +126,7 @@ table{border-collapse:collapse;margin-top:8px;width:100%}th,td{text-align:left;b
 <label class="ticker-control" for="ticker-pause"><span class="pause">Pause ticker</span><span class="resume">Resume ticker</span></label>
 </header>
 <main>
+<div class="report-tools"><button type="button" id="print-stock">Print / Save PDF</button><label class="theme-picker">Theme <select id="theme"><option value="light">Light</option><option value="dark" selected>Dark</option></select></label></div>
 <h1>${html(company)} <span class="muted">(${html(symbol)})</span></h1>
 <p class="meta">Stock analysis · ${html(horizon)} · Quote snapshot</p>
 <p class="intro">${html(summary)}</p>
@@ -128,7 +137,25 @@ table{border-collapse:collapse;margin-top:8px;width:100%}th,td{text-align:left;b
 <h2 class="scenario-title">Trading scenarios</h2>
 <div class="scenarios">${scenarios.map(({ name, thesis, trigger }) => `<section class="panel"><h3>${html(name)}</h3><p>${html(thesis)}</p><p class="muted">${html(trigger)}</p></section>`).join('')}</div>
 <footer><h2>Sources</h2><ul>${sources.map(({ label, url }) => `<li>${link(url, label)}</li>`).join('')}</ul></footer>
-</main></html>`;
+</main><script>
+const theme = document.getElementById('theme');
+document.getElementById('print-stock').addEventListener('click', () => window.print());
+if (document.documentElement.hasAttribute('data-autoprint')) {
+  window.addEventListener('load', () => window.print());
+}
+function setTheme(value) {
+  document.documentElement.dataset.theme = value;
+  theme.value = value;
+}
+try {
+  const saved = localStorage.getItem('ai-workspace-theme');
+  if (!document.documentElement.hasAttribute('data-autoprint') && (saved === 'light' || saved === 'dark')) setTheme(saved);
+} catch {}
+theme.addEventListener('change', () => {
+  setTheme(theme.value);
+  try { localStorage.setItem('ai-workspace-theme', theme.value); } catch {}
+});
+</script></html>`;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) try {
