@@ -28,3 +28,9 @@ Run `node <path-to-this-skill>/calendar.mjs <path-to-menu.json>` with Node.js 22
 For a PDF, run `npm run pdf -- projects/<slug>/calendar.html` if the workspace PDF command is available or open the calendar in a browser and choose **Print → Save as PDF**. Check that the output includes all planned meals, photos, ingredients, and instructions.
 
 The adjacent `menu.json` is the source for grocery quantities. Keep its ingredient amounts and recipe servings up to date when the menu changes.
+
+## In-store shopping list
+
+Use the chosen week's `menu.json` and the recipe quantities already recorded there. Confirm any changes to servings or pantry items the user wants to skip. Combine repeated ingredients when the units are compatible and preserve distinctions that matter, such as fresh versus dried. When units cannot be combined reliably, show the separate amounts on the same line.
+
+Group ingredients by store section, such as produce, meat and seafood, dairy and eggs, frozen, and pantry. Include quantities and use a checkbox for each line. Save the result as `shopping-list.md` in the active meal project and link it in chat. If the user requests a PDF, export the checklist with the workspace PDF command when available. This workflow uses the meal plan files and requires no store account.

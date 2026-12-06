@@ -61,6 +61,7 @@ Run these in Copilot Chat with the repo open. If your chat session doesn't show 
 | --- | --- |
 | `/meal-plan` | Plans the requested week and, after approval, builds a browser calendar with a photo, ingredients, and cooking instructions for each meal. [Meal planning skill](skills/weekly-meals/SKILL.md) |
 | `/open-calendar` | Opens the selected week's saved calendar in your browser. [Calendar prompt](.github/prompts/open-calendar.prompt.md) |
+| `/shopping-list` | Turns the selected week’s ingredients into a printable grocery checklist grouped by store section. [Shopping list instructions](skills/weekly-meals/SKILL.md#in-store-shopping-list) |
 | `/shop-aldi` | Reviews a combined shopping list with you and adds approved items to your ALDI cart after you sign in and hand over the browser. [ALDI shopping skill](skills/aldi-cart/SKILL.md) |
 
 For ALDI shopping, install the [Playwright CLI](https://playwright.dev/docs/getting-started-cli) with `npm install -g @playwright/cli`. Copilot opens a visible browser. Sign in there, choose your store, and tell Copilot when it can take over. Review the finished cart and complete checkout yourself.
