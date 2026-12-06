@@ -87,7 +87,7 @@ Copilot suggests an editable name for each draft. Select **Copy query** to copy 
 | `/map-object` | The object and related fields, relationships, page layouts, Lightning pages, list views, triggers, automation, and access controls. |
 | `/map-permissions` | Permission assignments and groups, their object and field grants, and separate record-sharing paths. |
 
-Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Each diagram fits both the width and height of its browser panel by default. Click a node to inspect it. Use the zoom controls for a closer look and **Fit diagram** to reset. Large Flows can include an overview and detailed views in the **Diagram section** dropdown. Each map records the scope and anything discovery could not verify.
+Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Each diagram fits both the width and height of its browser panel by default. Click a node to inspect it. Use the mouse wheel to zoom toward the pointer and drag the diagram to pan. The zoom buttons also work. Select **Fit diagram** to reset. Large Flows can include an overview and detailed views in the **Diagram section** dropdown. Each map records the scope and anything discovery could not verify.
 
 **Flow overview**
 

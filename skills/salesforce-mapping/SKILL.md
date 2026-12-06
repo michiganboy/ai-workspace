@@ -23,6 +23,6 @@ Distinguish a configured grant from access verified for a specific user or recor
 
 ## Render the browser map
 
-Use the [map input format](input-format.md). After workspace onboarding installs Mermaid, Playwright and Chromium, run `node skills/salesforce-mapping/render.mjs <project>/map.json`. Open the printed HTML URL in the user's browser. The report works offline after rendering. The browser fits the entire selected diagram by default. Choose a detailed section when one is available, zoom for closer inspection, and use **Fit diagram** to reset. Select nodes or use the node picker to inspect details and connections. In another workspace, install `mermaid` and `playwright` with npm and run `npx playwright install chromium`.
+Use the [map input format](input-format.md). After workspace onboarding installs Mermaid, Playwright and Chromium, run `node skills/salesforce-mapping/render.mjs <project>/map.json`. Open the printed HTML URL in the user's browser. The report works offline after rendering. The browser fits the entire selected diagram by default. Use the mouse wheel to zoom toward the pointer and drag to pan. Select **Fit diagram** to reset, or choose a detailed section when one is available. Select nodes or use the node picker to inspect details and connections. In another workspace, install `mermaid` and `playwright` with npm and run `npx playwright install chromium`.
 
 To preview without Salesforce access, use `node skills/salesforce-mapping/render.mjs skills/salesforce-mapping/examples/<flow|object|permissions>.json` and open the printed URL.

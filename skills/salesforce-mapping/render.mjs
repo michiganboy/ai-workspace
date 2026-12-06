@@ -88,8 +88,9 @@ function makePage(data, maps, graphs) {
       <div class="layout"><section class="panel" aria-label="Relationship diagram">
       <div class="toolbar"><label for="node-${mapIndex}">Inspect</label><select id="node-${mapIndex}">${map.nodes.map(({ label }, index) => `<option value="${index}">${escape(label)}</option>`).join('')}</select>
       <button data-zoom="out" type="button" aria-label="Zoom out">−</button><button data-zoom="in" type="button" aria-label="Zoom in">+</button>
-      <button data-zoom="fit" type="button">Fit diagram</button></div>
-      <div class="graph" tabindex="0" aria-label="Scrollable diagram">${graphs[mapIndex]}</div></section>
+      <button data-zoom="fit" type="button">Fit diagram</button>
+      <span class="gesture-help">Wheel to zoom · Drag to pan</span></div>
+      <div class="graph" tabindex="0" aria-label="Interactive diagram. Use the wheel to zoom and drag to pan.">${graphs[mapIndex]}</div></section>
       <aside class="panel inspector" aria-label="Node details" aria-live="polite">${details}</aside></div>
       </section>`;
   }).join('');
@@ -107,6 +108,7 @@ h2{font-size:1.2rem}h3{font-size:.95rem;margin-top:.8rem}a{color:#146285}.kind,.
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:1px solid #cddde8}
 .toolbar label{font-weight:700;margin-right:4px}select,button{border:1px solid #9eb7c9;border-radius:6px;color:#24445d;background:#f3f8fb;padding:6px 9px;font:inherit}
 button{cursor:pointer;min-width:38px}.graph{--fit-height:clamp(200px,55vh,560px);overflow:auto;padding:24px;max-height:calc(var(--fit-height) + 48px)}
+.gesture-help{font-size:.8rem;color:#4f6578}.graph{cursor:grab}.graph.is-panning,.graph.is-panning .node{cursor:grabbing;user-select:none}
 .graph svg{display:block;width:100%;max-height:var(--fit-height);height:auto;margin-inline:auto}
 .view-picker{display:flex;gap:8px;align-items:center;margin-top:1rem}.map-heading{margin-top:1rem}.map-heading+.layout{margin-top:.45rem}
 .graph .node{cursor:pointer}.graph .node.active>rect,.graph .node.active>polygon,.graph .node.active>path{stroke:#0d547a!important;stroke-width:3px!important}
@@ -119,7 +121,7 @@ button{cursor:pointer;min-width:38px}.graph{--fit-height:clamp(200px,55vh,560px)
 :root[data-theme=dark] body{background:#10202e;color:#e5effa}
 :root[data-theme=dark] .panel{background:#1a3043;border-color:#476179}
 :root[data-theme=dark] .toolbar{border-color:#476179}
-:root[data-theme=dark] .kind,:root[data-theme=dark] .subtitle{color:#afc6d9}
+:root[data-theme=dark] .kind,:root[data-theme=dark] .subtitle,:root[data-theme=dark] .gesture-help{color:#afc6d9}
 :root[data-theme=dark] a{color:#9dd9f3}
 :root[data-theme=dark] select,:root[data-theme=dark] button{background:#233e55;color:#e5effa;border-color:#658097}
 :root[data-theme=dark] .graph{background:#16293a}
@@ -186,12 +188,74 @@ for (const view of views) {
   }
   new ResizeObserver(resizeDiagram).observe(graph);
   resizeDiagram();
+  function zoomAt(nextZoom, clientX, clientY) {
+    const next = Math.max(0.6, Math.min(6, nextZoom));
+    if (next === zoom) return;
+    const before = svg.getBoundingClientRect();
+    if (!before.width || !before.height) return;
+    const x = Math.max(0, Math.min(1, (clientX - before.left) / before.width));
+    const y = Math.max(0, Math.min(1, (clientY - before.top) / before.height));
+    zoom = next;
+    resizeDiagram();
+    const after = svg.getBoundingClientRect();
+    graph.scrollLeft += after.left - before.left + x * (after.width - before.width);
+    graph.scrollTop += after.top - before.top + y * (after.height - before.height);
+  }
+  graph.addEventListener('wheel', (event) => {
+    if (!event.deltaY) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? graph.clientHeight : 1;
+    zoomAt(zoom * Math.exp(-event.deltaY * unit * 0.0018), event.clientX, event.clientY);
+  }, { passive: false });
+
+  let drag;
+  let suppressClick = false;
+  graph.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.pointerType === 'touch' || event.button !== 0 || drag) return;
+    const bounds = graph.getBoundingClientRect();
+    if (event.clientX >= bounds.left + graph.clientWidth || event.clientY >= bounds.top + graph.clientHeight) return;
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      left: graph.scrollLeft, top: graph.scrollTop };
+  });
+  graph.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!suppressClick && Math.hypot(dx, dy) < 5) return;
+    if (!suppressClick) {
+      suppressClick = true;
+      graph.setPointerCapture(event.pointerId);
+      graph.classList.add('is-panning');
+    }
+    graph.scrollLeft = drag.left - dx;
+    graph.scrollTop = drag.top - dy;
+  });
+  function stopDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    graph.classList.remove('is-panning');
+  }
+  window.addEventListener('pointerup', stopDrag);
+  graph.addEventListener('pointercancel', stopDrag);
+  graph.addEventListener('lostpointercapture', stopDrag);
+  graph.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.stopPropagation();
+  }, true);
+
   for (const button of view.querySelectorAll('[data-zoom]')) {
     button.addEventListener('click', () => {
       const action = button.dataset.zoom;
-      zoom = action === 'fit' ? 1 : Math.max(0.6, Math.min(3, zoom + (action === 'in' ? 0.25 : -0.25)));
-      resizeDiagram();
-      if (action === 'fit') graph.scrollTo(0, 0);
+      if (action === 'fit') {
+        zoom = 1;
+        resizeDiagram();
+        graph.scrollTo(0, 0);
+        return;
+      }
+      const area = graph.getBoundingClientRect();
+      zoomAt(zoom * (action === 'in' ? 1.25 : 0.8), area.left + area.width / 2, area.top + area.height / 2);
     });
   }
   select('0');
