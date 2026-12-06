@@ -1,0 +1,115 @@
+{
+  "kind": "object",
+  "title": "Service Case object",
+  "subtitle": "Illustrative sandbox metadata",
+  "summary": "This example shows how a single object connects to field definitions, record views, automation, and access controls.",
+  "nodes": [
+    {
+      "id": "case",
+      "type": "object",
+      "label": "Case",
+      "details": [
+        "Object API name: Case.",
+        "Sample record types: Customer Support, Internal Request."
+      ]
+    },
+    {
+      "id": "fields",
+      "type": "record",
+      "label": "Fields and record types",
+      "details": [
+        "Status: picklist.",
+        "Priority: picklist.",
+        "AccountId: lookup to Account.",
+        "Customer Support uses a dedicated intake process."
+      ]
+    },
+    {
+      "id": "pages",
+      "type": "action",
+      "label": "Pages, layouts and views",
+      "details": [
+        "Service Case Record Page.",
+        "Support Case Layout.",
+        "List view: My Open Cases."
+      ]
+    },
+    {
+      "id": "automatic",
+      "type": "action",
+      "label": "Flows and triggers",
+      "details": [
+        "Record-triggered Flow: Route_New_Case.",
+        "Apex trigger: CaseBeforeUpdate."
+      ]
+    },
+    {
+      "id": "permissions",
+      "type": "permission",
+      "label": "Permissions and sharing",
+      "details": [
+        "Service Agent access set.",
+        "Field access to priority and status.",
+        "Private baseline with scoped record sharing."
+      ]
+    },
+    {
+      "id": "related",
+      "type": "group",
+      "label": "Related objects",
+      "details": [
+        "Account is a parent lookup.",
+        "CaseComment is an example child relationship."
+      ]
+    },
+    {
+      "id": "rules",
+      "type": "group",
+      "label": "Validation rules",
+      "details": [
+        "Close_Reason_Required requires a reason when a case is closed."
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "to": "fields",
+      "label": "defines",
+      "from": "case"
+    },
+    {
+      "to": "pages",
+      "label": "displays in",
+      "from": "case"
+    },
+    {
+      "to": "automatic",
+      "label": "runs",
+      "from": "case"
+    },
+    {
+      "to": "permissions",
+      "label": "controlled by",
+      "from": "case"
+    },
+    {
+      "to": "related",
+      "label": "relates to",
+      "from": "case"
+    },
+    {
+      "to": "rules",
+      "label": "validated by",
+      "from": "case"
+    }
+  ],
+  "coverage": [
+    "Illustrative metadata. Assignments, visibility, and feature-specific components are verified per sandbox in real reports."
+  ],
+  "sources": [
+    {
+      "label": "Salesforce sObject Describe",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-describe.html"
+    }
+  ]
+}

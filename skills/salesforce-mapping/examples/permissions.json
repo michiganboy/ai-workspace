@@ -1,0 +1,143 @@
+{
+  "kind": "permissions",
+  "title": "Service agent access",
+  "subtitle": "Illustrative sandbox metadata",
+  "summary": "Configured capabilities and record sharing traced for a sample service persona.",
+  "nodes": [
+    {
+      "id": "user",
+      "type": "start",
+      "label": "Service agent",
+      "details": [
+        "Fictional internal user.",
+        "This view shows configured paths for the sample persona."
+      ]
+    },
+    {
+      "id": "profile",
+      "type": "group",
+      "label": "Service profile",
+      "details": [
+        "Provides baseline access for the persona."
+      ]
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Support access group",
+      "details": [
+        "Permission set group.",
+        "Contains Case Work and a muting set."
+      ]
+    },
+    {
+      "id": "set",
+      "type": "permission",
+      "label": "Case Work set",
+      "details": [
+        "Provides a configured Case read and edit grant."
+      ]
+    },
+    {
+      "id": "mute",
+      "type": "group",
+      "label": "Support muting set",
+      "details": [
+        "Mutes Case Delete within the sample group only."
+      ]
+    },
+    {
+      "id": "crud",
+      "type": "object",
+      "label": "Case object access",
+      "details": [
+        "Read and Edit via the sample set.",
+        "Record access also depends on sharing."
+      ]
+    },
+    {
+      "id": "field",
+      "type": "object",
+      "label": "Case.Priority field",
+      "details": [
+        "Read and edit through the sample set."
+      ]
+    },
+    {
+      "id": "public",
+      "type": "group",
+      "label": "Escalations public group",
+      "details": [
+        "Membership is used by a scoped sharing rule."
+      ]
+    },
+    {
+      "id": "record",
+      "type": "record",
+      "label": "Escalated case records",
+      "details": [
+        "Example sharing rule grants read access for matching records."
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "to": "profile",
+      "label": "profile",
+      "from": "user"
+    },
+    {
+      "to": "group",
+      "label": "assigned",
+      "from": "user"
+    },
+    {
+      "to": "set",
+      "label": "includes",
+      "from": "group"
+    },
+    {
+      "to": "mute",
+      "label": "includes",
+      "from": "group"
+    },
+    {
+      "to": "crud",
+      "label": "read / edit",
+      "from": "set"
+    },
+    {
+      "to": "field",
+      "label": "field grant",
+      "from": "set"
+    },
+    {
+      "to": "crud",
+      "label": "mutes delete",
+      "from": "mute"
+    },
+    {
+      "to": "public",
+      "label": "member",
+      "from": "user"
+    },
+    {
+      "to": "record",
+      "label": "sharing rule",
+      "from": "public"
+    }
+  ],
+  "coverage": [
+    "Illustrative configured access. Record-level access and other assignment paths would need separate verification for a real user."
+  ],
+  "sources": [
+    {
+      "label": "Salesforce sharing architecture",
+      "url": "https://architect.salesforce.com/docs/architect/fundamentals/guide/platform-sharing-architecture.html"
+    },
+    {
+      "label": "Permission Set Group muting",
+      "url": "https://help.salesforce.com/s/articleView?id=perm_set_groups_muting.htm&language=en_US&type=5"
+    }
+  ]
+}

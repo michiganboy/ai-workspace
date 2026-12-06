@@ -11,3 +11,7 @@ node_modules/
 projects/*/logs/
 /keys/
 /.playwright-cli/
+/skills/weekly-meals/examples/calendar.html
+/projects/salesforce-queries/
+/projects/salesforce-log-investigations/
+/skills/salesforce-mapping/examples/*.html

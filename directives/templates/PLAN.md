@@ -3,7 +3,7 @@
 - Revision: 1
 - Status: Draft
 - Approval: Pending
-- Target sandbox alias and org ID: TBD
+- Target sandbox origin and org ID: TBD
 
 ## Goal and acceptance criteria
 

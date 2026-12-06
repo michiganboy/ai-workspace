@@ -1,0 +1,142 @@
+{
+  "weekOf": "2026-12-07",
+  "meals": [
+    {
+      "date": "2026-12-07",
+      "slot": "Dinner",
+      "title": "Lemon chicken & broccoli",
+      "photo": "photos/lemon-chicken.png",
+      "ingredients": [
+        "2 boneless chicken breasts",
+        "1 head broccoli, cut into florets",
+        "1 lemon, sliced",
+        "2 tbsp olive oil",
+        "2 garlic cloves, minced",
+        "Salt and black pepper"
+      ],
+      "instructions": [
+        "Heat the oven to 425°F (220°C). Line a rimmed baking sheet with parchment.",
+        "Toss the broccoli with half the oil, salt, and pepper. Rub the chicken with the remaining oil and garlic. Arrange everything on the pan and lay the lemon slices over the chicken.",
+        "Roast until the broccoli is tender and the chicken reaches 165°F (74°C) in the thickest part. Rest for 5 minutes before serving."
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "slot": "Dinner",
+      "title": "Tomato basil rigatoni",
+      "photo": "photos/rigatoni.png",
+      "ingredients": [
+        "8 oz rigatoni",
+        "1 tbsp olive oil",
+        "2 garlic cloves, sliced",
+        "1 can crushed tomatoes (14 oz)",
+        "A handful of fresh basil",
+        "¼ cup shaved parmesan"
+      ],
+      "instructions": [
+        "Cook the rigatoni according to the package. Reserve ½ cup pasta water before draining.",
+        "Warm the oil in a skillet, soften the garlic, and simmer the tomatoes for 12 minutes.",
+        "Toss the pasta with the sauce, loosening with pasta water. Finish with torn basil and parmesan."
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "slot": "Dinner",
+      "title": "Salmon, green beans & potatoes",
+      "photo": "photos/salmon.png",
+      "ingredients": [
+        "2 salmon fillets",
+        "12 oz baby potatoes, halved",
+        "8 oz green beans, trimmed",
+        "2 tbsp olive oil",
+        "1 lemon",
+        "Salt and pepper"
+      ],
+      "instructions": [
+        "Heat the oven to 425°F (220°C). Toss the potatoes with half the oil, season, and roast for 20 minutes.",
+        "Add the beans and salmon to the pan. Brush them with the remaining oil and season.",
+        "Roast until the potatoes are tender and the fish reaches 145°F (63°C). Serve with lemon wedges."
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "slot": "Dinner",
+      "title": "Chickpea & sweet potato bowl",
+      "photo": "photos/chickpeas.png",
+      "ingredients": [
+        "1 sweet potato, cubed",
+        "1 can chickpeas (15 oz), drained",
+        "1 tbsp olive oil",
+        "1 tsp smoked paprika",
+        "2 cups baby spinach",
+        "1 cup cooked quinoa",
+        "2 tbsp tahini",
+        "1 lemon"
+      ],
+      "instructions": [
+        "Heat the oven to 425°F (220°C). Toss the sweet potato and chickpeas with oil and paprika.",
+        "Roast for about 25 minutes, stirring once, until the sweet potato is tender.",
+        "Divide spinach, quinoa, roasted vegetables, and chickpeas between bowls. Whisk tahini with lemon juice and a splash of water, then drizzle over the bowls."
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "slot": "Dinner",
+      "title": "Tomato basil rigatoni",
+      "photo": "photos/rigatoni.png",
+      "ingredients": [
+        "8 oz rigatoni",
+        "1 tbsp olive oil",
+        "2 garlic cloves, sliced",
+        "1 can crushed tomatoes (14 oz)",
+        "A handful of fresh basil",
+        "¼ cup shaved parmesan"
+      ],
+      "instructions": [
+        "Cook the rigatoni according to the package. Reserve ½ cup pasta water before draining.",
+        "Warm the oil in a skillet, soften the garlic, and simmer the tomatoes for 12 minutes.",
+        "Toss the pasta with the sauce, loosening with pasta water. Finish with torn basil and parmesan."
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "slot": "Dinner",
+      "title": "Lemon chicken & broccoli",
+      "photo": "photos/lemon-chicken.png",
+      "ingredients": [
+        "2 boneless chicken breasts",
+        "1 head broccoli, cut into florets",
+        "1 lemon, sliced",
+        "2 tbsp olive oil",
+        "2 garlic cloves, minced",
+        "Salt and black pepper"
+      ],
+      "instructions": [
+        "Heat the oven to 425°F (220°C). Line a rimmed baking sheet with parchment.",
+        "Toss the broccoli with half the oil, salt, and pepper. Rub the chicken with the remaining oil and garlic. Arrange everything on the pan and lay the lemon slices over the chicken.",
+        "Roast until the broccoli is tender and the chicken reaches 165°F (74°C) in the thickest part. Rest for 5 minutes before serving."
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "slot": "Dinner",
+      "title": "Chickpea & sweet potato bowl",
+      "photo": "photos/chickpeas.png",
+      "ingredients": [
+        "1 sweet potato, cubed",
+        "1 can chickpeas (15 oz), drained",
+        "1 tbsp olive oil",
+        "1 tsp smoked paprika",
+        "2 cups baby spinach",
+        "1 cup cooked quinoa",
+        "2 tbsp tahini",
+        "1 lemon"
+      ],
+      "instructions": [
+        "Heat the oven to 425°F (220°C). Toss the sweet potato and chickpeas with oil and paprika.",
+        "Roast for about 25 minutes, stirring once, until the sweet potato is tender.",
+        "Divide spinach, quinoa, roasted vegetables, and chickpeas between bowls. Whisk tahini with lemon juice and a splash of water, then drizzle over the bowls."
+      ]
+    }
+  ]
+}

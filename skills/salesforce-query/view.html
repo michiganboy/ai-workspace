@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salesforce queries · AI Workspace</title>
+<style>
+:root{color-scheme:light;--ink:#1b2d40;--muted:#4b6074;--line:#cadae7;--accent:#005d80;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#eef4f8;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:32px 20px 52px}h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em}
+h2{font-size:1.15rem;margin-bottom:12px}.lead,#status{color:var(--muted)}.lead{margin-bottom:22px}#status{min-height:1.5rem;margin:10px 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:17px;margin-top:14px}
+.grid,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.grid>label{flex:1 1 225px}label{display:block;font-weight:650}input,textarea,select{display:block;width:100%;margin-top:5px;background:#f7fafc}
+input,textarea,select,button{font:inherit;color:inherit;border:1px solid #a8bdcd;border-radius:6px;padding:8px 10px}
+textarea{resize:vertical}.query{font:14px/1.6 ui-monospace,monospace;color:#174e69}.actions{margin-top:10px}
+button{background:var(--accent);color:white;border-color:var(--accent);font-weight:700;cursor:pointer;white-space:nowrap}
+button.secondary{background:#eaf3f8;color:#16465a;border-color:#a8bdcd}button:disabled{opacity:.55;cursor:default}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{background:#eaf3f8;white-space:nowrap}tbody tr:nth-child(even){background:#f7fafc}
+#count{color:var(--muted);margin-bottom:8px}.name{flex:1;min-width:175px;max-width:350px}.idle{color:var(--muted)}
+</style>
+<main>
+<h1>Salesforce queries</h1>
+<p class="lead">Describe what you want to see, review the SOQL, and run it in your sandbox.</p>
+<section class="panel" aria-labelledby="draft-heading">
+<h2 id="draft-heading">Build a query</h2>
+<div class="grid">
+<label>Sandbox org ID<input id="org" placeholder="00D…" maxlength="18" autocomplete="off"></label>
+<label>Saved queries<select id="saved"><option value="">Choose a saved query</option></select></label>
+</div>
+<form id="draft-form">
+<label for="description">What would you like to see?</label>
+<textarea id="description" rows="2" maxlength="2000" required placeholder="For example, show recently created accounts with their industry and owner"></textarea>
+<div class="actions"><button id="draft-button" type="submit">Draft with Copilot</button></div>
+</form>
+</section>
+
+<section class="panel" aria-labelledby="query-heading">
+<h2 id="query-heading">Review SOQL</h2>
+<label for="soql">Query</label>
+<textarea id="soql" class="query" rows="4" maxlength="10000" spellcheck="false" placeholder="SELECT … FROM …"></textarea>
+<div class="actions">
+<button id="run" type="button">Run query</button>
+<label class="name">Save as<input id="name" placeholder="Give this query a name" maxlength="100"></label>
+<button id="save" class="secondary" type="button">Save query</button>
+</div>
+</section>
+<p id="status" role="status"></p>
+<section class="panel" aria-labelledby="results-heading">
+<h2 id="results-heading">Results</h2>
+<p id="count" class="idle">Run a query to view its results.</p>
+<div class="table-scroll"><table id="results" hidden><thead></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script type="module">
+const byId = (id) => document.getElementById(id);
+const org = byId('org');
+const soql = byId('soql');
+const saved = byId('saved');
+const status = byId('status');
+const table = byId('results');
+let definitions = [];
+let poll;
+let activeDraft = 0;
+let activeRun = 0;
+
+async function api(path, input) {
+  const response = await fetch(path, input === undefined ? {} : {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-workspace-token': '__REQUEST_TOKEN__' },
+    body: JSON.stringify(input),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+async function loadSaved(selected) {
+  definitions = await api('/saved');
+  saved.replaceChildren(new Option('Choose a saved query', ''), ...definitions.map((item) => new Option(item.name, item.id)));
+  if (selected) saved.value = selected;
+}
+function clearResults() {
+  activeRun++;
+  table.hidden = true;
+  byId('count').textContent = 'Run a query to view its results.';
+}
+function stopDraft() {
+  activeDraft++;
+  clearInterval(poll);
+}
+saved.addEventListener('change', () => {
+  const item = definitions.find(({ id }) => id === saved.value);
+  if (!item) return;
+  stopDraft();
+  clearResults();
+  org.value = item.org;
+  soql.value = item.soql;
+  byId('name').value = item.name;
+  status.textContent = 'Saved query loaded. Run it to fetch fresh results.';
+});
+for (const field of [org, soql]) field.addEventListener('input', clearResults);
+
+byId('draft-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  stopDraft();
+  clearResults();
+  const sequence = activeDraft;
+  const description = byId('description').value;
+  byId('draft-button').disabled = true;
+  try {
+    const { id } = await api('/draft', { org: org.value.trim(), description });
+    if (sequence !== activeDraft) return;
+    status.textContent = 'Review the request in VS Code. The SOQL will appear here when Copilot saves it.';
+    poll = setInterval(async () => {
+      try {
+        const draft = await api('/draft?id=' + encodeURIComponent(id));
+        if (sequence !== activeDraft || !draft.soql) return;
+        stopDraft();
+        soql.value = draft.soql;
+        status.textContent = 'Draft ready. Review the SOQL and choose Run query.';
+      } catch (error) {
+        if (sequence !== activeDraft) return;
+        stopDraft();
+        status.textContent = error.message;
+      }
+    }, 1600);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    byId('draft-button').disabled = false;
+  }
+});
+
+function flatten(record, prefix = '') {
+  return Object.entries(record).flatMap(([key, value]) => {
+    if (key === 'attributes') return [];
+    const column = prefix + key;
+    if (value && typeof value === 'object' && !Array.isArray(value) && !('records' in value)) {
+      return flatten(value, column + '.');
+    }
+    const display = value && typeof value === 'object' ? JSON.stringify(value) : String(value ?? '');
+    return [[column, display]];
+  });
+}
+function addRow(section, columns, tag) {
+  const row = section.insertRow();
+  for (const value of columns) {
+    const cell = document.createElement(tag);
+    if (tag === 'th') cell.scope = 'col';
+    cell.textContent = value;
+    row.append(cell);
+  }
+}
+byId('run').addEventListener('click', async () => {
+  stopDraft();
+  clearResults();
+  const sequence = activeRun;
+  byId('run').disabled = true;
+  status.textContent = 'Running query against the verified sandbox…';
+  try {
+    const { records, totalSize } = await api('/run', { soql: soql.value, org: org.value.trim() });
+    if (sequence !== activeRun) return;
+    const rows = records.map((record) => new Map(flatten(record)));
+    const columns = [...new Set(rows.flatMap((row) => [...row.keys()]))];
+    table.tHead.replaceChildren();
+    table.tBodies[0].replaceChildren();
+    addRow(table.tHead, columns, 'th');
+    for (const row of rows) addRow(table.tBodies[0], columns.map((column) => row.get(column) ?? ''), 'td');
+    table.hidden = rows.length === 0;
+    byId('count').textContent = rows.length < totalSize
+      ? `Showing ${rows.length} of ${totalSize} rows. Narrow the query to see a more specific subset.`
+      : `${rows.length} ${rows.length === 1 ? 'row' : 'rows'} returned`;
+    status.textContent = 'Query complete.';
+  } catch (error) {
+    if (sequence === activeRun) status.textContent = error.message;
+  } finally {
+    byId('run').disabled = false;
+  }
+});
+
+byId('save').addEventListener('click', async () => {
+  byId('save').disabled = true;
+  try {
+    const item = await api('/save', { soql: soql.value, org: org.value.trim(), name: byId('name').value });
+    await loadSaved(item.id);
+    status.textContent = 'Saved “' + item.name + '”.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    byId('save').disabled = false;
+  }
+});
+loadSaved().catch((error) => { status.textContent = error.message; });
+</script>
+</html>

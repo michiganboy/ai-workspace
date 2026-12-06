@@ -13,13 +13,13 @@
     "pdf": "node scripts/export-pdf.mjs",
     "setup": "npm install --prefer-offline && npm run salesforce:setup && npm run setup:browsers",
     "setup:browsers": "playwright install chromium && playwright-cli install-browser chromium",
-    "sf": "sf",
-    "browser": "playwright-cli"
+    "browser": "playwright-cli",
+    "salesforce:api": "node scripts/login-salesforce.mjs request"
   },
   "dependencies": {
     "@playwright/cli": "^0.1.25",
-    "@salesforce/cli": "^2.160.6",
     "markdown-it": "^14.1.0",
+    "mermaid": "^12.4.1",
     "playwright": "^1.58.2",
     "selfsigned": "^5.5.0"
   }

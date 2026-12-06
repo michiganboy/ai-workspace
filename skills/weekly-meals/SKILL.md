@@ -23,7 +23,7 @@ After approval, save the menu as `menu.json` in the active project folder. Use a
 }
 ```
 
-Run `node <path-to-this-skill>/calendar.mjs <path-to-menu.json>` with Node.js 22 or newer. Open the returned local URL in a browser to view the week. Open the HTML file directly from the project folder if the chat client cannot open local links. Regenerate the calendar after editing the menu.
+Run `node <path-to-this-skill>/calendar.mjs <path-to-menu.json>` with Node.js 22 or newer. Open the returned local URL in a browser to view the week. Open the HTML file directly from the project folder if the chat client cannot open local links. Click a meal card to open its recipe. Regenerate the calendar after editing the menu.
 
 For a PDF, run `npm run pdf -- projects/<slug>/calendar.html` if the workspace PDF command is available or open the calendar in a browser and choose **Print → Save as PDF**. Check that the output includes all planned meals, photos, ingredients, and instructions.
 

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salesforce log explorer · AI Workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101925;color:#e8f1fb;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1260px;margin:auto;padding:28px 20px 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.045em}h2{font-size:1.15rem;margin-bottom:8px}
+.muted,#status{color:#aec2d6}#status{margin:12px 0;min-height:22px}.panel{background:#172436;border:1px solid #334963;border-radius:10px;padding:15px;margin-top:14px}
+.fields{display:grid;grid-template-columns:1fr 2fr 1fr;gap:11px}label{font-weight:650}input,select,button{font:inherit;border:1px solid #4a6681;border-radius:6px;padding:7px 10px;color:inherit}
+.fields input,.fields select{width:100%;display:block;background:#101b28;margin-top:5px}fieldset{border:0;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 14px}legend{font-weight:750;margin-bottom:4px}
+legend + label{margin-left:0}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button{background:#78dfce;color:#11302b;font-weight:750;cursor:pointer}button:disabled{opacity:.6}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-top:9px}th,td{text-align:left;padding:8px;border-bottom:1px solid #32475e;vertical-align:top}
+th{color:#c4dbef}td{overflow-wrap:anywhere}.message{font:13px/1.5 ui-monospace,monospace;min-width:260px}.error{color:#ffa5a7;font-weight:750}
+.result-button{font-size:.83rem;background:#243c55;color:#e8f1fb;white-space:nowrap}ul{padding-left:1.4rem;margin:.35rem 0 .7rem}h3{font-size:.95rem;margin-top:10px}
+@media(max-width:650px){.fields{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>Salesforce log explorer</h1>
+<p class="muted">Search recent sandbox logs and investigate a matching event.</p>
+<form id="filters" class="panel">
+<div class="fields">
+<label>Sandbox org ID<input id="org" required maxlength="18" placeholder="00D…" autocomplete="off"></label>
+<label>Search logs<input id="term" maxlength="100" placeholder="Keyword, error, or request ID"></label>
+<label>Time window<select id="hours"><option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option><option value="72">Past 3 days</option><option value="168">Past 7 days</option></select></label>
+</div>
+<fieldset><legend>Sources</legend>
+<label><input type="checkbox" name="source" value="apex" checked> Apex debug logs</label>
+<label><input type="checkbox" name="source" value="event" checked> Event Monitoring</label>
+<label><input type="checkbox" name="source" value="async" checked> Async Apex jobs</label>
+<label><input type="checkbox" name="source" value="audit"> Setup Audit Trail</label>
+<label><input type="checkbox" name="source" value="login"> Login history</label>
+</fieldset>
+<div class="actions">
+<button id="search" type="submit">Search logs</button>
+<label><input type="checkbox" id="errors"> Errors only</label>
+</div>
+</form>
+<p id="status" role="status"></p>
+<section id="investigation" class="panel" hidden aria-live="polite">
+<h2>Investigation</h2><p id="cause"></p>
+<h3>Evidence</h3><ul id="evidence"></ul>
+<h3>Next steps</h3><ul id="next-steps"></ul>
+</section>
+<section class="panel">
+<h2>Matches</h2><p id="count" class="muted">Select a source and search to see matching logs.</p>
+<div class="table-scroll"><table id="results" hidden>
+<thead><tr><th scope="col">Time and source</th><th scope="col">Type</th><th scope="col">Matching entry</th><th scope="col">Action</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+<section class="panel" id="coverage" hidden><h2>Search coverage</h2><ul id="sources"></ul></section>
+</main>
+<script type="module">
+const byId = (id) => document.getElementById(id);
+const status = byId('status');
+const table = byId('results');
+const rows = table.tBodies[0];
+const investigation = byId('investigation');
+let poll;
+let active = 0;
+
+async function api(path, input) {
+  const response = await fetch(path, input === undefined ? {} : {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-workspace-token': '__REQUEST_TOKEN__' },
+    body: JSON.stringify(input),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+function fillList(id, values) {
+  byId(id).replaceChildren(...values.map((value) => {
+    const item = document.createElement('li');
+    item.textContent = value;
+    return item;
+  }));
+}
+async function investigate(org, result) {
+  clearInterval(poll);
+  const current = ++active;
+  investigation.hidden = true;
+  status.textContent = 'Opening the selected log entry in VS Code…';
+  try {
+    const { id } = await api('/investigate', { org, result });
+    if (current !== active) return;
+    investigation.hidden = false;
+    byId('cause').textContent = 'Follow the investigation in Copilot Chat. Findings will appear here.';
+    fillList('evidence', []);
+    fillList('next-steps', []);
+    status.textContent = 'Investigation started.';
+    poll = setInterval(async () => {
+      try {
+        const report = await api('/investigation?id=' + encodeURIComponent(id));
+        if (current !== active || typeof report.cause !== 'string') return;
+        clearInterval(poll);
+        byId('cause').textContent = report.cause;
+        fillList('evidence', Array.isArray(report.evidence) ? report.evidence : []);
+        fillList('next-steps', Array.isArray(report.nextSteps) ? report.nextSteps : []);
+        status.textContent = 'Investigation ready.';
+      } catch (error) {
+        if (current !== active) return;
+        clearInterval(poll);
+        status.textContent = error.message;
+      }
+    }, 1600);
+  } catch (error) {
+    if (current === active) status.textContent = error.message;
+  }
+}
+byId('filters').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearInterval(poll);
+  active++;
+  investigation.hidden = true;
+  table.hidden = true;
+  byId('coverage').hidden = true;
+  byId('search').disabled = true;
+  status.textContent = 'Searching the selected sandbox sources…';
+  const org = byId('org').value.trim();
+  try {
+    const { results, coverage } = await api('/search', {
+      org, term: byId('term').value.trim(), hours: Number(byId('hours').value),
+      errors: byId('errors').checked,
+      sources: [...document.querySelectorAll('input[name=source]:checked')].map((field) => field.value),
+    });
+    rows.replaceChildren();
+    for (const result of results) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = [result.time, result.source, result.name, result.line ? 'Line ' + result.line : ''].filter(Boolean).join(' · ');
+      const type = row.insertCell();
+      type.textContent = result.error ? 'Error' : 'Log entry';
+      if (result.error) type.className = 'error';
+      const message = row.insertCell();
+      message.className = 'message';
+      message.textContent = result.message;
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'result-button';
+      action.textContent = 'Investigate';
+      action.addEventListener('click', () => investigate(org, result));
+      row.insertCell().append(action);
+    }
+    table.hidden = !results.length;
+    byId('count').textContent = results.length ? `${results.length} matching ${results.length === 1 ? 'entry' : 'entries'}` : 'No matching entries in the logs searched.';
+    fillList('sources', coverage.map((item) => item.message ? `${item.source} · ${item.message}`
+      : `${item.source} · ${item.scanned} checked (up to ${item.limit}), ${item.shown} matches shown`
+        + (item.filesTruncated ? ` · ${item.filesTruncated} files sampled up to 1 MiB` : '')
+        + (item.issueCount ? ` · ${item.issueCount} log bodies unavailable` : '')));
+    byId('coverage').hidden = false;
+    status.textContent = 'Search complete.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    byId('search').disabled = false;
+  }
+});
+</script>
+</html>

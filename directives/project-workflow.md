@@ -14,6 +14,6 @@
 
 ## Execute and checkpoint
 
-1. For Salesforce projects, confirm the sandbox identity using the approved alias and org ID before project operations. Use a named target on each Salesforce CLI operation. Follow the approved plan and review the current state before retrying a change that may already have succeeded.
+1. For Salesforce projects, confirm the sandbox identity using the approved sandbox origin and org ID before project operations. Use the approved org ID on each workspace Salesforce API request. Follow the approved plan and review the current state before retrying a change that may already have succeeded.
 2. After each meaningful step and before pausing, update `PROGRESS.md` with completed steps, verification evidence or job IDs, blockers, and the next concrete action. Keep progress linked to the plan revision. Record pending or partial operations so a later session can reconcile them.
 3. Mark the project complete when the acceptance criteria are verified. Record any reusable skill candidates in `PROGRESS.md` and ask the user to approve promotion to `skills/`.

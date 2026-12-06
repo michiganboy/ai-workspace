@@ -49,7 +49,7 @@ async function exportPdf(args) {
       return route.abort();
     });
     await page.goto(pathToFileURL(htmlFile).href, { waitUntil: 'load' });
-    const brokenImages = await page.locator('img').evaluateAll((images) =>
+    const brokenImages = await page.locator('img[src]').evaluateAll((images) =>
       images.filter((image) => !image.complete || image.naturalWidth === 0).length,
     );
     if (brokenImages) throw new Error('Some images could not load. Save the images beside the document or in a local subfolder.');

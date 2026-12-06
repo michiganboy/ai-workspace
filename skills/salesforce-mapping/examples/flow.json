@@ -1,0 +1,104 @@
+{
+  "kind": "flow",
+  "title": "Route a new service case",
+  "subtitle": "Illustrative sandbox metadata",
+  "summary": "An after-save Flow checks the case priority and routes the record to the appropriate queue.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "label": "Case created",
+      "details": [
+        "Runs after a new Case record is saved.",
+        "Example Flow API name: Route_New_Case."
+      ]
+    },
+    {
+      "id": "decision",
+      "type": "decision",
+      "label": "High priority?",
+      "details": [
+        "Checks whether Priority equals High.",
+        "Other values follow the default outcome."
+      ]
+    },
+    {
+      "id": "urgent",
+      "type": "action",
+      "label": "Assign urgent queue",
+      "details": [
+        "Sets OwnerId to the Urgent Support queue."
+      ]
+    },
+    {
+      "id": "standard",
+      "type": "action",
+      "label": "Assign standard queue",
+      "details": [
+        "Sets OwnerId to the Service Intake queue."
+      ]
+    },
+    {
+      "id": "fault",
+      "type": "fault",
+      "label": "Capture assignment error",
+      "details": [
+        "Illustrates the fault connector from either assignment step."
+      ]
+    },
+    {
+      "id": "end",
+      "type": "start",
+      "label": "End",
+      "details": [
+        "No further steps on a successful assignment."
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "to": "decision",
+      "label": "",
+      "from": "start"
+    },
+    {
+      "to": "urgent",
+      "label": "High",
+      "from": "decision"
+    },
+    {
+      "to": "standard",
+      "label": "Default",
+      "from": "decision"
+    },
+    {
+      "to": "end",
+      "label": "Success",
+      "from": "urgent"
+    },
+    {
+      "to": "end",
+      "label": "Success",
+      "from": "standard"
+    },
+    {
+      "to": "fault",
+      "label": "Fault",
+      "from": "urgent"
+    },
+    {
+      "to": "fault",
+      "label": "Fault",
+      "from": "standard"
+    }
+  ],
+  "coverage": [
+    "Example only. A real map records the exact Salesforce Flow version, start conditions, and retrieved connectors."
+  ],
+  "sources": [
+    {
+      "label": "Salesforce Flow metadata",
+      "url": "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html"
+    }
+  ]
+}

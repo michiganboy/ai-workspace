@@ -1,6 +1,6 @@
 # Salesforce sandbox access
 
-Use Salesforce's [External Client App setup guide](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-auth-eca.html) and [official Salesforce Skills Library](https://github.com/forcedotcom/sf-skills).
+Use Salesforce's [External Client App JWT setup guide](https://help.salesforce.com/s/articleView?id=sf.meta_configure_oauth_jwt_flow_external_client_apps.htm&language=en_US&type=5) and [official Salesforce Skills Library](https://github.com/forcedotcom/sf-skills).
 
 ## One-time setup for the user and the sandbox admin
 
@@ -14,9 +14,8 @@ Use Salesforce's [External Client App setup guide](https://developer.salesforce.
    | `SF_USERNAME` | Full sandbox username |
    | `SF_INSTANCE_URL` | Sandbox My Domain HTTPS origin, e.g. `https://example--dev.sandbox.my.salesforce.com` |
    | `SF_LOGIN_URL` | `https://test.salesforce.com` or the same sandbox My Domain origin |
-   | `SF_ORG_ALIAS` | Local CLI alias to use in project plans |
 
-4. Confirm in Copilot Chat that the app is ready and `.env` is filled in. Copilot runs `npm run salesforce:login` with the workspace’s Salesforce CLI. The script verifies API access with a read-only Organization query and reports the sandbox org ID. Salesforce CLI signs the assertion and uses the login URL for the exchange. Salesforce returns the instance URL for authenticated requests. Keep the configured instance URL as the expected sandbox reference and verify the org ID before project work.
+4. Confirm in Copilot Chat that the app is ready and `.env` is filled in. Copilot runs `npm run salesforce:login` to sign the JWT locally, exchange it at the configured Salesforce login URL, and query the configured sandbox directly. The script reports the verified sandbox org ID and API version. Compare the ID with the value supplied by the admin.
 
 The root `.env` and everything under `keys/` are ignored by Git. Keep their contents out of chat and project records. Share the public certificate with the sandbox admin and keep the private key local.
 
@@ -25,6 +24,7 @@ The root `.env` and everything under `keys/` are ignored by Git. Keep their cont
 Handle Salesforce administrator and developer requests across the products and features available in the user's sandbox. Start from the desired outcome and use the official Salesforce Skills Library and documentation to identify the relevant capabilities, permissions, and supported interfaces. Check the workspace skills for reusable procedures.
 
 - If planning depends on live org context, propose a read-only discovery scope for the user to approve. Identify what the inspection needs to establish, such as enabled features, existing configuration, metadata coverage, dependencies, or permission limits. Use those findings to draft the implementation plan and ask the user to approve it separately.
-- Before approved org operations, verify the named target and compare the org ID with the approved plan. Use an explicit target for each operation. Run `npm run sf -- <arguments>` from the root for commands that work there. For project-scoped commands, run `node <workspace-root>/node_modules/@salesforce/cli/bin/run.js <arguments>` from the active project directory.
-- Choose the supported Salesforce CLI command, API, or Setup UI workflow based on the task and what the org supports. Where a tool or permission is unavailable, identify the specific dependency or step the user or their admin needs to perform.
+- Use the sandbox org ID in the approved plan. The workspace HTTP helper verifies the sandbox and checks that org ID before each project request. The token stays in memory.
+- Use the official skill and documentation to choose the supported API and version, including REST, Tooling, Composite, or other product interfaces. For Salesforce HTTPS endpoints that accept bearer authorization, use `npm run salesforce:api -- <METHOD> </services/...> --org-id <approved-org-id>`. Add `--body-file <project-path>` for a request payload, `--content-type <type>` when required, and `--output <project-path>` for a response that belongs in a project artifact.
+- For interfaces with a different transport or authorization format, use their official client or a project-local adapter. For work exposed only in Salesforce Setup, identify the specific UI step and any permissions it requires. Select tools based on the org’s supported interfaces and the approved work.
 - Review the discovered state before changing it, verify the resulting behavior against the approved acceptance criteria, and capture sanitized evidence in the project progress log.
