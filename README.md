@@ -73,11 +73,11 @@ For multiple sandboxes, add one local `.env.sandbox.<label>` profile per additio
 
 ## Query Salesforce and save queries
 
-Run **`/salesforce-query`** in Copilot Chat to open the local query view. Choose a verified sandbox from the dropdown and describe what you’d like to see. **Draft with Copilot** opens the request in VS Code. When the draft is ready, review the SOQL in the browser and select **Run query** to load the results table.
+Run **`/salesforce-query`** in Copilot Chat to open the local query view. Open **Salesforce sandbox (Org ID)** to pick a verified sandbox by name and ID. Then describe what you’d like to see. **Draft with Copilot** opens the request in VS Code. When the draft is ready, review the SOQL in the browser and select **Run query** to load the results table.
 
 Copilot suggests an editable name for each draft. Select **Copy query** to copy the SOQL, or use the suggested name and select **Save query** to keep the SOQL and sandbox ID locally. Later, choose it from **Saved queries** and run it again for fresh results. Each run displays up to 500 rows. Saving a query stores its definition and leaves the returned rows in the current browser session.
 
-![Salesforce query view with Service QA selected in the sandbox dropdown, sample SOQL, and fictional results](skills/salesforce-query/examples/query-preview.png)
+![Salesforce query view with the Org ID dropdown expanded over sample SOQL and fictional results](skills/salesforce-query/examples/query-preview.png)
 
 ## Map flows, objects, and permissions
 
@@ -113,11 +113,11 @@ Give Copilot a Flow or object API name, or a user, group, permission set, or oth
 
 ## Search Salesforce logs
 
-Run **`/salesforce-logs`** to open the browser log explorer. Choose a verified sandbox, sources, and a time window, and search for a term, request ID, or errors. The view can read Apex debug logs, Event Monitoring files, Async Apex jobs, Setup Audit Trail, and login history when the org exposes them. Flow and Platform Event subscriber traces can appear in Apex debug logs.
+Run **`/salesforce-logs`** to open the browser log explorer. Use **Salesforce sandbox (Org ID)** to choose a verified sandbox, then choose sources and a time window, and search for a term, request ID, or errors. The view can read Apex debug logs, Event Monitoring files, Async Apex jobs, Setup Audit Trail, and login history when the org exposes them. Flow and Platform Event subscriber traces can appear in Apex debug logs.
 
 Choose **Investigate** beside a match to send the selected excerpt to Copilot. Review any follow-up discovery in chat. The browser displays the cause, evidence, and next steps when Copilot finishes. Search coverage shows skipped or unavailable sources and sampling limits.
 
-![Salesforce log explorer with Service QA selected in the sandbox dropdown and an investigation from fictional records](skills/salesforce-logs/examples/logs-preview.png)
+![Salesforce log explorer with the Org ID dropdown expanded above fictional log results](skills/salesforce-logs/examples/logs-preview.png)
 
 ## Plan meals, open your calendar, and shop at ALDI
 

@@ -34,6 +34,13 @@ th{background:#eaf3f8;white-space:nowrap}tbody tr:nth-child(even){background:#f7
 #print-query{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#172b3d}
 .table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}
 th,td{color:#172b3d;border-color:#ccd9e2}}
+@supports (appearance:base-select) {
+  #org, #org::picker(select) { appearance:base-select; }
+  #org { display:flex; align-items:center; justify-content:space-between; }
+  #org::picker(select) { background:Field; color:FieldText; border:1px solid #8fa9be; border-radius:6px; }
+  #org option { padding:.45rem .65rem; }
+  #org option:hover, #org option:focus-visible { background:Highlight; color:HighlightText; }
+}
 </style>
 <main><div class="page-tools"><label class="theme-picker">Theme <select data-theme-picker><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <h1>Salesforce queries</h1>
@@ -41,7 +48,7 @@ th,td{color:#172b3d;border-color:#ccd9e2}}
 <section class="panel" aria-labelledby="draft-heading">
 <h2 id="draft-heading">Build a query</h2>
 <div class="grid">
-<label>Salesforce sandbox<select id="org"><option value="">Loading verified sandboxes…</option></select></label>
+<label>Salesforce sandbox (Org ID)<select id="org"><option value="">Loading verified sandboxes…</option></select></label>
 <label>Saved queries<select id="saved"><option value="">Choose a saved query</option></select></label>
 </div>
 <form id="draft-form">
@@ -123,7 +130,7 @@ async function loadSandboxes() {
   const items = await api('/sandboxes');
   const previous = requestedOrg || org.value;
   org.replaceChildren(new Option(items.length ? 'Choose a sandbox' : 'No verified sandboxes', ''),
-    ...items.map(({ id, name, origin }) => new Option(name ? name + ' · ' + new URL(origin).hostname : new URL(origin).hostname, id)));
+    ...items.map(({ id, name, origin }) => new Option((name || new URL(origin).hostname) + ' · ' + id, id)));
   if (items.some(({ id }) => id === previous)) org.value = previous;
   else if (!requestedOrg && items.length === 1) org.value = items[0].id;
   if (!items.length) status.textContent = sandboxHint;

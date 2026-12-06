@@ -28,13 +28,20 @@ th{color:#c4dbef}td{overflow-wrap:anywhere}.message{font:13px/1.5 ui-monospace,m
 @media print{body{background:white!important;color:#1b3045!important}main{padding:0}.panel{background:white!important;border-color:#c8d7e5!important}
 #filters,#status,.result-button,th:last-child,td:last-child{display:none}.table-scroll{overflow:visible}
 thead{display:table-header-group}tr,li{break-inside:avoid}th,td,.muted{color:#1b3045!important}.message{min-width:0}}
+@supports (appearance:base-select) {
+  #org, #org::picker(select) { appearance:base-select; }
+  #org { display:flex; align-items:center; justify-content:space-between; }
+  #org::picker(select) { background:Field; color:FieldText; border:1px solid #8fa9be; border-radius:6px; }
+  #org option { padding:.45rem .65rem; }
+  #org option:hover, #org option:focus-visible { background:Highlight; color:HighlightText; }
+}
 </style>
 <main><div class="page-tools"><button id="print" type="button">Print / Save PDF</button><label class="theme-picker">Theme <select data-theme-picker><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <h1>Salesforce log explorer</h1>
 <p class="muted">Search recent sandbox logs and investigate a matching event.</p>
 <form id="filters" class="panel">
 <div class="fields">
-<label>Salesforce sandbox<select id="org" required><option value="">Loading verified sandboxes…</option></select></label>
+<label>Salesforce sandbox (Org ID)<select id="org" required><option value="">Loading verified sandboxes…</option></select></label>
 <label>Search logs<input id="term" maxlength="100" placeholder="Keyword, error, or request ID"></label>
 <label>Time window<select id="hours"><option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option><option value="72">Past 3 days</option><option value="168">Past 7 days</option></select></label>
 </div>
@@ -105,7 +112,7 @@ async function loadSandboxes() {
   const items = await api('/sandboxes');
   const previous = orgSelect.value;
   orgSelect.replaceChildren(new Option(items.length ? 'Choose a sandbox' : 'No verified sandboxes', ''),
-    ...items.map(({ id, name, origin }) => new Option(name ? name + ' · ' + new URL(origin).hostname : new URL(origin).hostname, id)));
+    ...items.map(({ id, name, origin }) => new Option((name || new URL(origin).hostname) + ' · ' + id, id)));
   if (items.some(({ id }) => id === previous)) orgSelect.value = previous;
   else if (items.length === 1) orgSelect.value = items[0].id;
   if (!items.length) status.textContent = 'Run Salesforce verification from /onboard to load your sandboxes.';
