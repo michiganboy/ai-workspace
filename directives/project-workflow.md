@@ -8,7 +8,7 @@
 
 ## Plan and get approval
 
-1. Clarify the goal, acceptance criteria, and target sandbox. Identify relevant official Salesforce skills and known metadata or org dependencies. Use local reference material and documentation during planning. Defer live org inspection, retrieval, implementation, tests, deployments, and activation until the plan authorizes them.
+1. Clarify the goal, acceptance criteria, and target sandbox. Identify relevant official Salesforce skills and known metadata or org dependencies. Use local reference material and documentation during planning. When live org context is needed to plan, present a read-only discovery plan and wait for Carly to approve it before inspection. Record the discovery approval and findings in the project folder. Present a separate implementation plan for approval before making changes.
 2. Write the draft in `PLAN.md` with numbered steps, expected reads and writes, verification, and applicable rollback or cleanup. Call out deployment, activation, trace flags, event operations, and changes to Salesforce data when in scope.
 3. Present the plan and ask Carly to approve its revision explicitly. Wait. Record her approval with the revision, date, and approved sandbox in `PLAN.md`. For a material scope, target, or remote-effect change, increment the revision and return it to draft for approval before continuing with the revised work.
 

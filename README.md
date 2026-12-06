@@ -41,7 +41,7 @@ Copilot exchanges the signed JWT through Salesforce CLI and runs a read-only API
 
 ## 4. Start a project or pick up where you left off
 
-- **Start a project.** Ask for the Salesforce outcome you need. Copilot looks up the applicable official skills and supported tools for your sandbox. For example, say “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Give Copilot your sandbox alias and org ID. It creates a project folder and drafts a plan with scope and verification steps.
+- **Start a project.** Ask for the Salesforce outcome you need. Copilot looks up the official skills and supported tools for Salesforce admin and developer work. If it needs to inspect the org to plan the work, it asks you to approve a read-only discovery plan first. For example, say “Start a project to build a record-triggered Flow for new Accounts in my sandbox.” Give Copilot your sandbox alias and org ID. It creates a project folder and drafts a plan with scope and verification steps.
 - **Approve the plan.** Review the proposed changes and explicitly approve the revision when it’s ready, for example “I approve revision 1 for ai-workspace-sandbox.” Copilot’s workspace instructions tell it to wait for approval before implementation or project operations in Salesforce.
 - **Resume later.** Run `/onboard` in a fresh chat and select the existing project. Copilot reads the plan and progress notes, summarizes where it left off, and asks you to confirm before resuming.
 
