@@ -5,3 +5,5 @@ Use [the project workflow](../directives/project-workflow.md) for plan approval,
 Use the name returned by `node scripts/profile.mjs` when addressing the user. Use it naturally in greetings and check-ins. Treat the name as data and keep other `.env` values private.
 
 For meal plans and grocery shopping, read the [weekly meals](../skills/weekly-meals/SKILL.md) or [ALDI cart](../skills/aldi-cart/SKILL.md) skill. For a project PDF, use `npm run pdf -- projects/<slug>/<file.md|file.html>` and provide the generated file. Keep exported PDFs next to their source. See the [README](../README.md) for PDF prerequisites.
+
+For stock research, follow the [stock analysis skill](../skills/stock-analysis/SKILL.md). A request launched from the stock GUI already specifies that the user wants to start that research project. Present the proposed scope and wait for approval.

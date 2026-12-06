@@ -95,3 +95,11 @@ WORKSPACE_USER_NAME="Carly"
 ```
 
 Run `/onboard` again so Copilot reads the updated name. Salesforce sign-in is only needed for Salesforce work.
+
+## Research a stock in the browser
+
+Run **`/stock-analysis`** in Copilot Chat to open the stock finder. Search by a US-listed company name or exchange ticker and choose **Analyze stock**. The request opens in VS Code Chat for plan approval. Keep the browser open and the local server running. The report appears there when Copilot finishes writing it.
+
+Use **View NVDA example** to see the ticker strip, price and volume charts, company research, and bull, base, and bear scenarios. The example uses December 4, 2026 closing data. New reports show timestamped quotes from the data sources Copilot checks for that request. [View the NVIDIA dashboard screenshot](skills/stock-analysis/examples/nvidia-dashboard.png)
+
+You can also type `/stock-analysis NVDA` in chat or run `node skills/stock-analysis/gui.mjs` from the workspace terminal and open the URL it prints. Browser-to-chat handoff requires the [VS Code command-line launcher](https://code.visualstudio.com/docs/configure/command-line#_start-chat-from-the-command-line) and a signed-in Copilot session. [Stock analysis skill](skills/stock-analysis/SKILL.md)

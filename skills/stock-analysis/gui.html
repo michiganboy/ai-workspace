@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock research · AI Workspace</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d1420;color:#eef5ff;font:15px/1.5 system-ui,sans-serif}
+header{background:#151f2f;border-bottom:1px solid #2b3950;padding:14px max(20px,calc((100vw - 1200px)/2))}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.search{position:relative;flex:1;min-width:min(260px,100%);max-width:530px}
+label{display:block;font-weight:650;margin-bottom:5px}input,button{font:inherit;border-radius:7px;padding:8px 12px;border:1px solid #40536c}
+input{width:100%;color:inherit;background:#0b1320}button{cursor:pointer;background:#6de3ce;color:#0f2827;font-weight:750}
+button:disabled{opacity:.65}.example{background:#22334a;color:#eef5ff;font-weight:550}
+#results{position:absolute;top:100%;left:0;right:0;margin:4px 0;padding:4px;list-style:none;background:#1c2c42;border:1px solid #40536c;border-radius:8px;z-index:1}
+#results li{padding:8px;border-radius:4px;cursor:pointer}#results li:hover,#results [aria-selected=true]{background:#34506b}
+#status{color:#adbed4;margin:8px 0 0;min-height:1.5em}iframe{border:0;width:100%;height:calc(100vh - 122px);min-height:540px;display:block}
+</style>
+<header>
+<form id="search">
+  <div class="search">
+    <label for="company">Company or ticker</label>
+    <input id="company" placeholder="Search by company name or ticker" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" required maxlength="80">
+    <ul id="results" role="listbox" aria-label="Matching securities" hidden></ul>
+  </div>
+  <button type="submit" id="analyze">Analyze stock</button>
+  <button type="button" class="example" id="example">View NVDA example</button>
+</form>
+<p id="status" role="status">NVIDIA example · December 4, 2026 close</p>
+</header>
+<iframe id="report" title="Stock analysis report" sandbox="allow-popups allow-popups-to-escape-sandbox" src="/example"></iframe>
+<script type="module">
+const form = document.querySelector('#search');
+const field = document.querySelector('#company');
+const list = document.querySelector('#results');
+const status = document.querySelector('#status');
+const report = document.querySelector('#report');
+const analyze = document.querySelector('#analyze');
+let selected = null;
+let entries = [];
+let active = -1;
+let queryId = 0;
+let timer;
+let poll;
+
+function closeResults() {
+  queryId++;
+  clearTimeout(timer);
+  list.hidden = true;
+  active = -1;
+  field.setAttribute('aria-expanded', 'false');
+  field.removeAttribute('aria-activedescendant');
+}
+function choose(entry) {
+  selected = entry.symbol;
+  field.value = entry.symbol + ' · ' + entry.name;
+  closeResults();
+}
+field.addEventListener('input', () => {
+  selected = null;
+  closeResults();
+  const q = field.value.trim();
+  if (!q) return;
+  const id = ++queryId;
+  timer = setTimeout(async () => {
+    try {
+      const response = await fetch('/symbols?q=' + encodeURIComponent(q));
+      const options = await response.json();
+      if (id !== queryId || !response.ok) return;
+      entries = options;
+      list.replaceChildren(...entries.map((entry, index) => {
+        const option = document.createElement('li');
+        option.id = 'symbol-' + index;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.textContent = entry.symbol + ' · ' + entry.name;
+        option.addEventListener('mousedown', (event) => event.preventDefault());
+        option.addEventListener('click', () => choose(entry));
+        return option;
+      }));
+      list.hidden = !entries.length;
+      field.setAttribute('aria-expanded', String(!list.hidden));
+    } catch {
+      closeResults();
+    }
+  }, 180);
+});
+field.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') return closeResults();
+  if (list.hidden) return;
+  if (event.key === 'Enter' && active >= 0) {
+    event.preventDefault();
+    return choose(entries[active]);
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+  event.preventDefault();
+  active = event.key === 'ArrowDown' ? (active + 1) % entries.length
+    : (active < 0 ? entries.length - 1 : (active + entries.length - 1) % entries.length);
+  [...list.children].forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+  field.setAttribute('aria-activedescendant', list.children[active].id);
+});
+field.addEventListener('blur', closeResults);
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  closeResults();
+  const symbol = selected ?? field.value.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9.\-$]{0,11}$/.test(symbol)) {
+    status.textContent = 'Choose a match from the list or enter the exchange ticker.';
+    return;
+  }
+  clearInterval(poll);
+  analyze.disabled = true;
+  status.textContent = 'Opening Copilot Chat for ' + symbol + '…';
+  const suffix = '?symbol=' + encodeURIComponent(symbol);
+  try {
+    const response = await fetch('/research' + suffix, { method: 'POST', headers: { 'x-workspace-token': '__REQUEST_TOKEN__' } });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    status.textContent = 'Review and approve the plan in VS Code. This view will show the new report when it is ready.';
+    poll = setInterval(async () => {
+      try {
+        const result = await fetch('/status' + suffix).then((reply) => reply.json());
+        if (result.ready) {
+          clearInterval(poll);
+          report.src = '/report' + suffix;
+          status.textContent = symbol + ' report ready.';
+        }
+      } catch {
+        clearInterval(poll);
+        status.textContent = 'The local report server is unavailable.';
+      }
+    }, 2000);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    analyze.disabled = false;
+  }
+});
+document.querySelector('#example').addEventListener('click', () => {
+  clearInterval(poll);
+  report.src = '/example';
+  status.textContent = 'NVIDIA example · December 4, 2026 close';
+});
+</script>
+</html>

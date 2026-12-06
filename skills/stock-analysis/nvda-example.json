@@ -1,0 +1,183 @@
+{
+  "symbol": "NVDA",
+  "company": "NVIDIA",
+  "horizon": "Swing-trade research, 1\u20134 weeks",
+  "summary": "NVIDIA fell 7.81% at the December 4 close, underperforming both the semiconductor sector and the Nasdaq-100 proxy. Strong reported growth and uncertainty around the quarterly filing create competing signals.",
+  "quotes": [
+    {
+      "symbol": "NVDA",
+      "price": 138.81,
+      "currency": "USD",
+      "changePercent": -7.81,
+      "asOf": "2026-12-04T16:00:00-05:00",
+      "session": "Regular close",
+      "url": "https://stockanalysis.com/stocks/nvda/history/?period=daily"
+    },
+    {
+      "symbol": "SOXX",
+      "price": 137.6,
+      "currency": "USD",
+      "changePercent": -6.59,
+      "asOf": "2026-12-04T16:00:00-05:00",
+      "session": "Regular close",
+      "url": "https://stockanalysis.com/etf/soxx/history/"
+    },
+    {
+      "symbol": "QQQ",
+      "price": 654.41,
+      "currency": "USD",
+      "changePercent": -2.64,
+      "asOf": "2026-12-04T16:00:00-05:00",
+      "session": "Regular close",
+      "url": "https://stockanalysis.com/etf/qqq/history/"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-18",
+      "close": 150.96,
+      "volume": 349791392
+    },
+    {
+      "date": "2026-11-19",
+      "close": 145.98,
+      "volume": 322940099
+    },
+    {
+      "date": "2026-11-20",
+      "close": 125.53,
+      "volume": 633418432
+    },
+    {
+      "date": "2026-11-23",
+      "close": 165.05,
+      "volume": 782593289
+    },
+    {
+      "date": "2026-11-24",
+      "close": 155.38,
+      "volume": 386223640
+    },
+    {
+      "date": "2026-11-25",
+      "close": 149.3,
+      "volume": 366571889
+    },
+    {
+      "date": "2026-11-27",
+      "close": 150.49,
+      "volume": 185759641
+    },
+    {
+      "date": "2026-11-30",
+      "close": 152.55,
+      "volume": 282858205
+    },
+    {
+      "date": "2026-12-01",
+      "close": 156.67,
+      "volume": 233019827
+    },
+    {
+      "date": "2026-12-02",
+      "close": 151.72,
+      "volume": 206435675
+    },
+    {
+      "date": "2026-12-03",
+      "close": 150.57,
+      "volume": 265504113
+    },
+    {
+      "date": "2026-12-04",
+      "close": 138.81,
+      "volume": 343242818
+    }
+  ],
+  "historyLabel": "12 trading sessions \u00b7 Split-adjusted close, excluding dividends",
+  "historyUrl": "https://stockanalysis.com/stocks/nvda/history/?period=daily",
+  "metrics": [
+    {
+      "label": "Last close",
+      "value": "$138.81",
+      "detail": "Dec 4, 2026 \u00b7 USD"
+    },
+    {
+      "label": "vs. semiconductor ETF",
+      "value": "\u22121.22 pp",
+      "detail": "NVDA vs. SOXX \u00b7 Dec 4"
+    },
+    {
+      "label": "Q3 FY27 revenue",
+      "value": "$115.8B",
+      "detail": "+103% year over year \u00b7 NVIDIA"
+    },
+    {
+      "label": "Q3 gross margin",
+      "value": "74.8%",
+      "detail": "GAAP \u00b7 Q3 FY27"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Price and volume",
+      "paragraphs": [
+        "Shares closed below the Dec 3 low of $146.10. The Dec 4 intraday low was $136.51, and volume was 343.2M shares versus 265.5M in the prior session.",
+        "The chart uses regular-session closes. After-hours prices are excluded from comparisons."
+      ]
+    },
+    {
+      "title": "Fundamentals and valuation",
+      "paragraphs": [
+        "NVIDIA reported $107.6B in Data Center revenue and $2.70 in GAAP diluted EPS for Q3 FY27. Data Center represented about 93% of quarterly sales.",
+        "Valuation depends on the durability of growth and margins. This preview omits a peer multiple without comparable estimates and verified periods."
+      ]
+    },
+    {
+      "title": "Catalyst and risk",
+      "paragraphs": [
+        "NVIDIA filed an NT 10-Q on Dec 4. The notice discussed a review of certain shipments and an investigation overseen by independent board members.",
+        "Watch for the quarterly filing and any changes to the reported results. Disclosure timing can produce price gaps."
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Bull",
+      "thesis": "Filing clarity and stronger relative performance support a rebound.",
+      "trigger": "Watch for a sustained recovery above $150.57, the Dec 3 close."
+    },
+    {
+      "name": "Base",
+      "thesis": "Shares remain volatile while the market waits for the filing.",
+      "trigger": "Watch the $136.51\u2013$150.57 area and compare daily moves with SOXX."
+    },
+    {
+      "name": "Bear",
+      "thesis": "Adverse disclosures or continued sector weakness extend the decline.",
+      "trigger": "A break below $136.51 with persistent relative weakness would support this case."
+    }
+  ],
+  "sources": [
+    {
+      "label": "NVDA daily market history",
+      "url": "https://stockanalysis.com/stocks/nvda/history/?period=daily"
+    },
+    {
+      "label": "SOXX daily market history",
+      "url": "https://stockanalysis.com/etf/soxx/history/"
+    },
+    {
+      "label": "QQQ daily market history",
+      "url": "https://stockanalysis.com/etf/qqq/history/"
+    },
+    {
+      "label": "NVIDIA Q3 FY27 earnings release",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+    },
+    {
+      "label": "SEC filing notice dated Dec 4, 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm"
+    }
+  ]
+}
