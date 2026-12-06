@@ -106,13 +106,13 @@ h2{font-size:1.2rem}h3{font-size:.95rem;margin-top:.8rem}a{color:#146285}.kind,.
 .panel{background:#fff;border:1px solid #cddde8;border-radius:12px;min-width:0;overflow:hidden}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border-bottom:1px solid #cddde8}
 .toolbar label{font-weight:700;margin-right:4px}select,button{border:1px solid #9eb7c9;border-radius:6px;color:#24445d;background:#f3f8fb;padding:6px 9px;font:inherit}
-button{cursor:pointer;min-width:38px}.graph{overflow:auto;padding:14px;text-align:center;min-height:260px}
-.graph svg{display:block;width:100%;max-width:none;height:auto}
+button{cursor:pointer;min-width:38px}.graph{--fit-height:clamp(200px,55vh,560px);overflow:auto;padding:24px;max-height:calc(var(--fit-height) + 48px)}
+.graph svg{display:block;width:100%;max-height:var(--fit-height);height:auto;margin-inline:auto}
 .view-picker{display:flex;gap:8px;align-items:center;margin-top:1rem}.map-heading{margin-top:1rem}.map-heading+.layout{margin-top:.45rem}
 .graph .node{cursor:pointer}.graph .node.active>rect,.graph .node.active>polygon,.graph .node.active>path{stroke:#0d547a!important;stroke-width:3px!important}
 .inspector,.footer{padding:15px}.footer{margin-top:14px}ul{padding-left:20px;margin:.45rem 0 .75rem}
 @media(max-width:780px){.layout{grid-template-columns:1fr}}
-@media print{.toolbar,.view-picker{display:none}.map-view[hidden]{display:block}.map-view+.map-view{break-before:page}.layout{display:block}.graph svg{width:100%!important;max-height:7in}.inspector article[hidden]{display:block}.inspector article{break-inside:avoid;margin-top:12px}body{background:#fff!important;color:#1b3045!important}.panel,.graph{background:#fff!important;color:#1b3045!important}}
+@media print{.toolbar,.view-picker{display:none}.map-view[hidden]{display:block}.map-view+.map-view{break-before:page}.layout{display:block}.graph{max-height:none;overflow:visible}.graph svg{width:100%!important;max-height:7in!important}.inspector article[hidden]{display:block}.inspector article{break-inside:avoid;margin-top:12px}body{background:#fff!important;color:#1b3045!important}.panel,.graph{background:#fff!important;color:#1b3045!important}}
 .theme-picker{display:inline-flex;align-items:center;gap:.4rem;font-size:.83rem;font-weight:650}.theme-picker select{margin:0;width:auto;font:inherit}.page-tools{display:flex;justify-content:flex-end}.page-tools label{margin-bottom:0}.page-tools{gap:.65rem}@media print{.page-tools,.theme-picker{display:none!important}}
 
 :root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -172,12 +172,25 @@ for (const view of views) {
     const index = indexOf(node);
     if (index !== undefined) node.addEventListener('click', () => select(index));
   }
-  let zoom = 100;
+  let zoom = 1;
+  function resizeDiagram() {
+    if (view.hidden) return;
+    const style = getComputedStyle(graph);
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const maxHeight = parseFloat(style.maxHeight) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const { width, height } = svg.viewBox.baseVal;
+    const fitWidth = Math.min(graph.clientWidth - padding, maxHeight * width / height);
+    if (fitWidth <= 0 || !Number.isFinite(fitWidth)) return;
+    svg.style.maxHeight = 'none';
+    svg.style.width = Math.floor(fitWidth * zoom) + 'px';
+  }
+  new ResizeObserver(resizeDiagram).observe(graph);
+  resizeDiagram();
   for (const button of view.querySelectorAll('[data-zoom]')) {
     button.addEventListener('click', () => {
       const action = button.dataset.zoom;
-      zoom = action === 'fit' ? 100 : Math.max(60, Math.min(300, zoom + (action === 'in' ? 25 : -25)));
-      svg.style.width = zoom + '%';
+      zoom = action === 'fit' ? 1 : Math.max(0.6, Math.min(3, zoom + (action === 'in' ? 0.25 : -0.25)));
+      resizeDiagram();
       if (action === 'fit') graph.scrollTo(0, 0);
     });
   }

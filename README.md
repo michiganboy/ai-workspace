@@ -77,7 +77,7 @@ Run **`/salesforce-query`** in Copilot Chat to open the local query view. Choose
 
 Copilot suggests an editable name for each draft. Select **Copy query** to copy the SOQL, or use the suggested name and select **Save query** to keep the SOQL and sandbox ID locally. Later, choose it from **Saved queries** and run it again for fresh results. Each run displays up to 500 rows. Saving a query stores its definition and leaves the returned rows in the current browser session.
 
-![Salesforce query view with sample SOQL and a fictional results table](skills/salesforce-query/examples/query-preview.png)
+![Salesforce query view with Service QA selected in the sandbox dropdown, sample SOQL, and fictional results](skills/salesforce-query/examples/query-preview.png)
 
 ## Map flows, objects, and permissions
 
@@ -87,16 +87,15 @@ Copilot suggests an editable name for each draft. Select **Copy query** to copy 
 | `/map-object` | The object and related fields, relationships, page layouts, Lightning pages, list views, triggers, automation, and access controls. |
 | `/map-permissions` | Permission assignments and groups, their object and field grants, and separate record-sharing paths. |
 
-Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Each diagram fits its browser panel by default. Click a node to inspect it. Use the zoom controls for a closer look and **Fit diagram** to reset. Large Flows can include an overview and detailed views in the **Diagram section** dropdown. Each map records the scope and anything discovery could not verify.
+Give Copilot a Flow or object API name, or a user, group, permission set, or other access scope. Approve the read-only discovery plan in chat. Copilot opens the resulting Mermaid map in the browser. Each diagram fits both the width and height of its browser panel by default. Click a node to inspect it. Use the zoom controls for a closer look and **Fit diagram** to reset. Large Flows can include an overview and detailed views in the **Diagram section** dropdown. Each map records the scope and anything discovery could not verify.
 
-<details>
-<summary>View sample Flow map</summary>
+**Flow overview**
 
 ![A Salesforce Flow diagram with decision branches and fault paths](skills/salesforce-mapping/examples/flow-preview.png)
 
-![A detailed view of the queue assignment and fault branches](skills/salesforce-mapping/examples/flow-detail-preview.png)
+**Queue assignment and fault paths**
 
-</details>
+![A detailed view of the queue assignment and fault branches](skills/salesforce-mapping/examples/flow-detail-preview.png)
 
 <details>
 <summary>View sample object map</summary>
@@ -118,7 +117,7 @@ Run **`/salesforce-logs`** to open the browser log explorer. Choose a verified s
 
 Choose **Investigate** beside a match to send the selected excerpt to Copilot. Review any follow-up discovery in chat. The browser displays the cause, evidence, and next steps when Copilot finishes. Search coverage shows skipped or unavailable sources and sampling limits.
 
-![Salesforce log search results and investigation from fictional records](skills/salesforce-logs/examples/logs-preview.png)
+![Salesforce log explorer with Service QA selected in the sandbox dropdown and an investigation from fictional records](skills/salesforce-logs/examples/logs-preview.png)
 
 ## Plan meals, open your calendar, and shop at ALDI
 
