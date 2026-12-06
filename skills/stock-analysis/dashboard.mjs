@@ -80,7 +80,17 @@ export function render(data) {
 <style>
 :root{color-scheme:dark;--bg:#0d1420;--panel:#141f30;--border:#2b3950;--muted:#a8b9ce;--ink:#eef5ff;--accent:#69dec9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
-a{color:var(--accent)}.ticker{display:flex;overflow-x:auto;background:#101a29;border-bottom:1px solid var(--border);padding:0 max(18px,calc((100vw - 1240px)/2))}
+a{color:var(--accent)}.ticker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;background:#101a29;border-bottom:1px solid var(--border)}
+.ticker-window{overflow:hidden}.ticker-track{display:flex;width:max-content;min-width:200%;animation:ticker-scroll 30s linear infinite}
+.ticker-group{display:flex;flex:1 0 auto;justify-content:space-around;min-width:50%}
+.ticker-window:hover .ticker-track,.ticker-window:focus-within .ticker-track{animation-play-state:paused}
+.ticker-toggle{position:absolute;right:8px;top:8px;width:1px;height:1px;opacity:0}
+.ticker-control{display:grid;place-items:center;padding:0 12px;border-left:1px solid var(--border);cursor:pointer;color:var(--accent);font-size:12px;white-space:nowrap}
+.ticker-toggle:focus-visible~.ticker-control{outline:2px solid var(--accent);outline-offset:-4px}
+.ticker-toggle:checked~.ticker-window .ticker-track{animation-play-state:paused}
+.ticker-toggle:checked~.ticker-control .pause,.ticker-toggle:not(:checked)~.ticker-control .resume{display:none}
+@keyframes ticker-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-window{overflow-x:auto}.ticker-track{animation:none;min-width:100%}.ticker-group[aria-hidden],.ticker-control,.ticker-toggle{display:none}}
 .quote{padding:12px 18px;white-space:nowrap;border-right:1px solid var(--border);font-variant-numeric:tabular-nums}
 .quote a{font-weight:750;text-decoration:none}.quote b{padding:0 8px}.quote small,.muted{color:var(--muted)}.up{color:var(--accent)}.down{color:#ff9d9e}
 main{max-width:1240px;margin:auto;padding:28px 20px 52px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.07;letter-spacing:-.045em}
@@ -96,10 +106,17 @@ h2{font-size:1.1rem}h3{font-size:1rem}p+p{margin-top:.75rem}.meta{font-size:.85r
 .dates{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:5px}details{margin-top:8px}summary{cursor:pointer;font-size:.78rem;color:var(--muted)}
 table{border-collapse:collapse;margin-top:8px;width:100%}th,td{text-align:left;border-bottom:1px solid var(--border);padding:4px}.chart-source,footer{margin-top:10px;color:var(--muted);font-size:.81rem}
 .scenario-title,footer h2{margin-top:18px}.panel h2+p,.panel h3+p{margin-top:6px}
-@media(max-width:700px){.charts{grid-template-columns:1fr}.ticker{padding:0}.quote{padding:10px 12px}}
-@media print{.panel{break-inside:avoid}.ticker{overflow:visible;flex-wrap:wrap}}
+@media(max-width:700px){.charts{grid-template-columns:1fr}.quote{padding:10px 12px}}
+@media print{.panel{break-inside:avoid}.ticker-track{animation:none;min-width:100%;width:auto}.ticker-group{flex-wrap:wrap}.ticker-group[aria-hidden],.ticker-control,.ticker-toggle{display:none}}
 </style>
-<header class="ticker" aria-label="Stock ticker snapshot">${ticker}</header>
+<header class="ticker" aria-label="Stock ticker snapshot">
+<input class="ticker-toggle" type="checkbox" id="ticker-pause" aria-label="Pause ticker">
+<div class="ticker-window"><div class="ticker-track">
+<div class="ticker-group">${ticker}</div>
+<div class="ticker-group" aria-hidden="true" inert>${ticker}</div>
+</div></div>
+<label class="ticker-control" for="ticker-pause"><span class="pause">Pause ticker</span><span class="resume">Resume ticker</span></label>
+</header>
 <main>
 <h1>${html(company)} <span class="muted">(${html(symbol)})</span></h1>
 <p class="meta">Stock analysis · ${html(horizon)} · Quote snapshot</p>

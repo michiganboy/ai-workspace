@@ -1,5 +1,5 @@
-import { spawnSync } from 'node:child_process';
-import { readFile, writeFile, lstat, mkdir, mkdtemp, link, rm, chmod } from 'node:fs/promises';
+import selfsigned from 'selfsigned';
+import { readFile, writeFile, lstat, mkdir, mkdtemp, link, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,14 +41,12 @@ async function setup() {
     const tempKey = join(scratch, 'salesforce.key');
     const tempCert = join(scratch, 'salesforce.crt');
     try {
-      const result = spawnSync('openssl', [
-        'req', '-x509', '-newkey', 'rsa:2048', '-sha256', '-nodes',
-        '-days', '365', '-subj', '/CN=AI Workspace Sandbox',
-        '-keyout', tempKey, '-out', tempCert,
-      ], { stdio: ['ignore', 'ignore', 'pipe'] });
-      if (result.error) throw result.error;
-      if (result.status !== 0) throw new Error('OpenSSL could not generate the Salesforce key pair.');
-      await chmod(tempKey, 0o600);
+      const pair = await selfsigned.generate(
+        [{ name: 'commonName', value: 'AI Workspace Sandbox' }],
+        { keySize: 2048, algorithm: 'sha256', notAfterDate: new Date(Date.now() + 365 * 86400000) },
+      );
+      await writeFile(tempKey, pair.private, { mode: 0o600 });
+      await writeFile(tempCert, pair.cert);
       await link(tempKey, key);
       try {
         await link(tempCert, cert);

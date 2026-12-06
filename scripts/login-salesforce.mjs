@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
+const sf = fileURLToPath(new URL('../node_modules/@salesforce/cli/bin/run.js', import.meta.url));
+
 try {
   const config = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'));
   const required = ['SF_CLIENT_ID', 'SF_USERNAME', 'SF_INSTANCE_URL', 'SF_LOGIN_URL', 'SF_ORG_ALIAS'];
@@ -18,7 +20,7 @@ try {
     throw new Error('SF_LOGIN_URL must be https://test.salesforce.com or the configured sandbox origin.');
   }
 
-  const result = spawnSync('sf', [
+  const result = spawnSync(process.execPath, [sf,
     'org', 'login', 'jwt',
     '--client-id', config.SF_CLIENT_ID,
     '--username', config.SF_USERNAME,
@@ -31,7 +33,7 @@ try {
     throw new Error('Salesforce JWT sign-in failed. Check the app certificate, user pre-authorization, and .env settings.');
   }
 
-  const query = spawnSync('sf', [
+  const query = spawnSync(process.execPath, [sf,
     'data', 'query',
     '--target-org', config.SF_ORG_ALIAS,
     '--query', 'SELECT Id, IsSandbox FROM Organization',

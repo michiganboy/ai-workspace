@@ -4,7 +4,7 @@ Plan, carry out, and resume Salesforce sandbox projects and weekly meal plans wi
 
 ## 1. Open the workspace
 
-Install [Git](https://git-scm.com/), [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/copilot/setup), [Node.js 22.20 or later](https://nodejs.org/), and npm. For Salesforce projects, also install [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and OpenSSL. Sign in to GitHub Copilot in VS Code. In a terminal, confirm that `node --version`, `sf --version`, and `openssl version` work.
+Install [Git](https://git-scm.com/), [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/copilot/setup), [Node.js 22.20 or later](https://nodejs.org/), and npm. Sign in to GitHub Copilot in VS Code. In a terminal, confirm that `node --version` and `npm --version` work.
 
 ```sh
 git clone https://github.com/michiganboy/ai-workspace.git
@@ -16,10 +16,10 @@ In VS Code, choose **File → Open Folder** and open the cloned `ai-workspace` f
 ## 2. Run `/onboard` in Copilot Chat
 
 1. Open a new Copilot Chat. If the session picker offers **Local**, select it to run workspace prompt files.
-2. Type `/onboard` in the chat box and press Enter. If Copilot asks to run `node scripts/setup-salesforce.mjs`, approve that command to create your local settings and, when OpenSSL is installed, the Salesforce key pair.
+2. Type `/onboard` in the chat box and press Enter. Copilot runs `npm run setup` for you. Approve it if VS Code asks. Setup uses bundled defaults and installs the local Salesforce CLI, PDF dependencies, the Playwright CLI and Chromium, then creates your local settings and Salesforce key pair. The first run needs internet access.
 3. Add your [preferred name](#set-your-name) to `.env`, then tell Copilot whether you'd like to start or continue a project.
 
-If `/onboard` doesn't appear, send **“Read `directives/onboarding.md` and follow it.”** You can also generate the setup files yourself from the VS Code terminal with `node scripts/setup-salesforce.mjs`. Running setup again preserves the existing files. [VS Code prompt file documentation](https://code.visualstudio.com/docs/agent-customization/prompt-files)
+If `/onboard` doesn't appear, send **“Read `directives/onboarding.md` and follow it.”** You can also run `npm run setup` yourself in the VS Code terminal. Running setup again preserves the existing files. [VS Code prompt file documentation](https://code.visualstudio.com/docs/agent-customization/prompt-files)
 
 ## 3. Connect your Salesforce sandbox
 
@@ -37,7 +37,7 @@ Open **`.env`** at the root of the workspace and fill in these values locally.
 
 Keep `.env` and `keys/salesforce.key` on your machine and out of chat. Git ignores both. When setup is ready, tell Copilot **“The External Client App is ready and I’ve filled in .env. Verify my sandbox connection.”**
 
-Copilot exchanges the signed JWT through Salesforce CLI and runs a read-only API query. It reports the sandbox org ID so you can compare it with the one your admin supplied. You can also run the same check from the workspace terminal with `node scripts/login-salesforce.mjs`. See the [Salesforce setup directive](directives/salesforce.md) if Node cannot launch `sf` on Windows.
+Copilot exchanges the signed JWT through Salesforce CLI and runs a read-only API query. It reports the sandbox org ID so you can compare it with the one your admin supplied. You can also run the same check from the workspace terminal with `npm run salesforce:login`.
 
 ## 4. Start a project or pick up where you left off
 
@@ -66,18 +66,11 @@ Run these in Copilot Chat with the repo open. If your chat session doesn't show 
 
 Both shopping commands ask about a grocery budget if you have one. Copilot compares available prices and pack sizes, then shows how the grocery total compares with your budget.
 
-For ALDI shopping, install the [Playwright CLI](https://playwright.dev/docs/getting-started-cli) with `npm install -g @playwright/cli`. Copilot opens a visible browser. Sign in there, choose your store, and tell Copilot when it can take over. Review the finished cart and complete checkout yourself.
+For ALDI shopping, Copilot uses the local Playwright CLI to open a visible browser. Sign in there, choose your store, and tell Copilot when it can take over. Review the finished cart and complete checkout yourself.
 
 ## Export a PDF
 
-From the workspace terminal, run these once to install the PDF tool and its browser.
-
-```sh
-npm ci
-npx playwright install chromium
-```
-
-Then ask Copilot **“Make a PDF of this week's menu”** or **“Export my project plan as a PDF.”** You can also run the command directly for a local Markdown or HTML document in a project folder.
+Once onboarding finishes, ask Copilot **“Make a PDF of this week's menu”** or **“Export my project plan as a PDF.”** You can also run the command directly for a local Markdown or HTML document in a project folder.
 
 ```sh
 npm run pdf -- projects/weekly-menu/calendar.html
@@ -100,6 +93,6 @@ Run `/onboard` again so Copilot reads the updated name. Salesforce sign-in is on
 
 Run **`/stock-analysis`** in Copilot Chat to open the stock finder. Search by a US-listed company name or exchange ticker and choose **Analyze stock**. The request opens in VS Code Chat for plan approval. Keep the browser open and the local server running. The report appears there when Copilot finishes writing it.
 
-Use **View NVDA example** to see the ticker strip, price and volume charts, company research, and bull, base, and bear scenarios. The example uses December 4, 2026 closing data. New reports show timestamped quotes from the data sources Copilot checks for that request. [View the NVIDIA dashboard screenshot](skills/stock-analysis/examples/nvidia-dashboard.png)
+Use **View NVDA example** to see the ticker strip, price and volume charts, company research, and bull, base, and bear scenarios. The scrolling ticker shows December 4, 2026 closing data in the example. New reports show timestamped quotes from the data sources Copilot checks for that request. [View the NVIDIA dashboard screenshot](skills/stock-analysis/examples/nvidia-dashboard.png)
 
 You can also type `/stock-analysis NVDA` in chat or run `node skills/stock-analysis/gui.mjs` from the workspace terminal and open the URL it prints. Browser-to-chat handoff requires the [VS Code command-line launcher](https://code.visualstudio.com/docs/configure/command-line#_start-chat-from-the-command-line) and a signed-in Copilot session. [Stock analysis skill](skills/stock-analysis/SKILL.md)
